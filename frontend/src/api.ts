@@ -1,0 +1,14 @@
+import axios from 'axios';
+import { MCQResponse, AssessmentResult } from './types';
+
+const API_BASE_URL = 'http://localhost:8000/api';
+
+export const generateMCQ = async (topic: string): Promise<MCQResponse> => {
+  const response = await axios.post(`${API_BASE_URL}/generate-mcq`, { topic });
+  return response.data;
+};
+
+export const submitAnswers = async (topic: string, answers: number[]): Promise<AssessmentResult> => {
+  const response = await axios.post(`${API_BASE_URL}/submit-answers`, { topic, answers });
+  return response.data;
+};
