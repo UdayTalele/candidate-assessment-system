@@ -1,6 +1,7 @@
 import google.generativeai as genai
 import json
 import os
+import asyncio
 from typing import List, Dict
 from dotenv import load_dotenv
 
@@ -11,35 +12,48 @@ class GeminiService:
         genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
         self.model = genai.GenerativeModel('gemini-2.5-flash')
     
+    async def _retry_with_backoff(self, func, max_retries=3):
+        for attempt in range(max_retries):
+            try:
+                return await func()
+            except Exception as e:
+                if "quota" in str(e).lower() or "rate" in str(e).lower():
+                    if attempt < max_retries - 1:
+                        wait_time = (2 ** attempt) * 5  # 5, 10, 20 seconds for rate limits
+                        print(f"Rate limit hit, waiting {wait_time} seconds...")
+                        await asyncio.sleep(wait_time)
+                        continue
+                raise e
+    
     async def generate_mcq(self, topic: str) -> List[Dict]:
-        prompt = f"""Act as an HR interviewer creating a comprehensive technical assessment for {topic}. 
-        Generate exactly 30 multiple-choice questions that test both core knowledge and related skills:
-        
-        - 8 Core {topic} fundamentals
-        - 7 Related technologies/frameworks commonly used with {topic}
-        - 5 Best practices and industry standards in {topic}
-        - 5 Problem-solving scenarios using {topic}
-        - 3 Integration with other systems/tools
-        - 2 Performance optimization and troubleshooting
-        
-        Examples of comprehensive coverage:
-        - If topic is "React": Include JavaScript, TypeScript, state management, testing, build tools, backend integration
-        - If topic is "AI": Include machine learning, deep learning, data preprocessing, model deployment, ethics
-        - If topic is "Python": Include frameworks, databases, testing, deployment, data structures, algorithms
-        - If topic is "DevOps": Include CI/CD, containerization, cloud platforms, monitoring, security
-        
-        Format as JSON array:
-        [
-          {{
-            "question": "Question text here?",
-            "options": ["Option A", "Option B", "Option C", "Option D"],
-            "correct_answer": 0
-          }}
-        ]
-        
-        Make questions practical and job-relevant. Return only valid JSON."""
-        
-        try:
+        async def _generate():
+            prompt = f"""Act as an HR interviewer creating a comprehensive technical assessment for {topic}. 
+            Generate exactly 25 multiple-choice questions that test both core knowledge and related skills:
+            
+            - 9 Core {topic} fundamentals
+            - 6 Related technologies/frameworks commonly used with {topic}
+            - 3 Best practices and industry standards in {topic}
+            - 2 Problem-solving scenarios using {topic}
+            - 3 Integration with other systems/tools
+            - 2 Performance optimization and troubleshooting
+            
+            Examples of comprehensive coverage:
+            - If topic is "React": Include JavaScript, TypeScript, state management, testing, build tools, backend integration
+            - If topic is "AI": Include machine learning, deep learning, data preprocessing, model deployment, ethics
+            - If topic is "Python": Include frameworks, databases, testing, deployment, data structures, algorithms
+            - If topic is "DevOps": Include CI/CD, containerization, cloud platforms, monitoring, security
+            
+            Format as JSON array:
+            [
+              {{
+                "question": "Question text here?",
+                "options": ["Option A", "Option B", "Option C", "Option D"],
+                "correct_answer": 0
+              }}
+            ]
+            
+            Make questions practical and job-relevant. Return only valid JSON."""
+            
             response = self.model.generate_content(prompt)
             questions_json = response.text.strip()
             if questions_json.startswith('```json'):
@@ -48,9 +62,13 @@ class GeminiService:
                 questions_json = questions_json[3:-3]
             
             return json.loads(questions_json)
+        
+        try:
+            return await self._retry_with_backoff(_generate)
         except Exception as e:
             print(f"Error generating MCQ: {e}")
-            return []
+            # Fallback questions when API fails
+            return self._get_fallback_questions(topic)
     
     async def generate_study_materials(self, topic: str, score: int, total: int, level: str) -> Dict:
         prompt = f"""Based on {level} performance ({score}/{total}) in {topic} assessment, provide study recommendations.
@@ -110,10 +128,10 @@ class GeminiService:
         
         prompt = f"""Analyze this candidate's performance in {topic} assessment:
         
-        CORRECTLY ANSWERED ({len(correct_answers)}/30):
+        CORRECTLY ANSWERED ({len(correct_answers)}/15):
         {chr(10).join([f"- {q}" for q in correct_answers[:15]])}
         
-        INCORRECTLY ANSWERED ({len(incorrect_answers)}/30):
+        INCORRECTLY ANSWERED ({len(incorrect_answers)}/15):
         {chr(10).join([f"- {q}" for q in incorrect_answers[:15]])}
         
         Based on answer patterns, determine:
@@ -148,3 +166,83 @@ class GeminiService:
                 "skill_gaps": [],
                 "overall_assessment": "Analysis failed"
             }
+    
+    def _get_fallback_questions(self, topic: str) -> List[Dict]:
+        """Fallback questions when API fails"""
+        return [
+            {
+                "question": f"What is the primary purpose of {topic}?",
+                "options": ["Data processing", "User interface", "Database management", "Network communication"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"Which of the following is a key feature of {topic}?",
+                "options": ["Scalability", "Complexity", "Obsolescence", "Incompatibility"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What is a common use case for {topic}?",
+                "options": ["Web development", "Hardware repair", "Physical construction", "Food preparation"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"Which skill is most important when working with {topic}?",
+                "options": ["Problem solving", "Physical strength", "Artistic ability", "Musical talent"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What is a best practice when using {topic}?",
+                "options": ["Follow documentation", "Ignore errors", "Skip testing", "Avoid planning"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"How do you debug issues in {topic}?",
+                "options": ["Check logs and documentation", "Restart computer", "Delete files", "Ignore the problem"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What is important for {topic} performance?",
+                "options": ["Optimization", "More colors", "Louder sounds", "Bigger fonts"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"Which approach is recommended for learning {topic}?",
+                "options": ["Practice and study", "Memorize everything", "Skip fundamentals", "Avoid documentation"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What should you consider when implementing {topic}?",
+                "options": ["Requirements and constraints", "Personal preferences only", "Random choices", "Latest trends only"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"How do you stay updated with {topic}?",
+                "options": ["Read documentation and community resources", "Guess new features", "Avoid updates", "Only use old versions"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What is a key principle in {topic} development?",
+                "options": ["Write clean, maintainable code", "Write complex code", "Avoid comments", "Use deprecated features"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"How do you handle errors in {topic}?",
+                "options": ["Proper error handling and logging", "Ignore all errors", "Hide error messages", "Crash the application"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What is important for {topic} security?",
+                "options": ["Input validation and secure practices", "No security measures", "Share all credentials", "Disable all protections"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"How do you test {topic} applications?",
+                "options": ["Write comprehensive tests", "Never test anything", "Only test in production", "Test randomly"],
+                "correct_answer": 0
+            },
+            {
+                "question": f"What is a good practice for {topic} projects?",
+                "options": ["Version control and documentation", "No version control", "Delete old code", "Work without backups"],
+                "correct_answer": 0
+            }
+        ]

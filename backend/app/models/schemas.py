@@ -15,10 +15,12 @@ class MCQQuestion(BaseModel):
 
 class MCQResponse(BaseModel):
     questions: List[MCQQuestion]
+    session_key: Optional[str] = None
 
 class AnswerRequest(BaseModel):
     topic: str
     answers: List[int]
+    session_key: Optional[str] = None
 
 class StudyMaterial(BaseModel):
     youtube_channels: List[str]

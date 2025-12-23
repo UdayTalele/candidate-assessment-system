@@ -1,157 +1,134 @@
-# MCQ Assessment Platform
+# Candidate Assessment System (CAS)
 
-A full-stack web application that generates MCQ questions based on user topics, evaluates their knowledge, and provides personalized study materials using Google Gemini AI.
+A comprehensive AI-powered technical assessment platform designed to evaluate candidates' skills across various domains. This system streamlines the recruitment process by providing automated question generation, intelligent evaluation, and detailed performance analytics for modern hiring needs.
 
-## Features
+## Description
 
-- 🧠 **Topic-based MCQ Generation**: Enter any topic and get 8 relevant questions
-- 📊 **Smart Assessment**: Evaluates performance and categorizes knowledge level
-- 📚 **Personalized Study Materials**: Get YouTube channels, courses, books, and websites
-- 🎯 **Three Performance Levels**: Excellent, Average, and Beginner with tailored recommendations
-- 💻 **Modern UI**: Clean, responsive React interface
+The traditional recruitment process faces several challenges in technical skill assessment:
 
-## Tech Stack
+• **Manual Question Creation**: HR teams spend countless hours creating domain-specific technical questions
+• **Inconsistent Evaluation**: Subjective assessment leads to biased candidate evaluation
+• **Limited Scalability**: Difficulty in conducting assessments for multiple candidates simultaneously
+• **Lack of Detailed Analytics**: Insufficient insights into candidate strengths and improvement areas
 
-**Backend:**
-- FastAPI (Python web framework)
-- Google Gemini AI API
-- Uvicorn (ASGI server)
-- Pydantic (data validation)
+Our solution addresses these challenges by:
+
+• **Automated Question Generation**: AI generates 25 comprehensive questions tailored to specific technical domains
+• **Intelligent Assessment**: Advanced algorithms evaluate responses and provide detailed performance metrics
+• **Scalable Platform**: Support for multiple concurrent assessments with real-time processing
+• **Comprehensive Analytics**: Detailed candidate profiles with skill analysis and improvement recommendations
+
+## Key Features
+
+• **🎯 Dynamic Question Generation**: AI-powered creation of 25 technical questions per assessment
+• **📊 Multi-Level Evaluation**: Performance categorization (Excellent, Average, Beginner)
+• **🧠 Intelligent Skill Analysis**: Detailed breakdown of candidate strengths and weaknesses
+• **📈 Real-time Analytics**: Live performance tracking and comprehensive reporting
+• **👑 Admin Dashboard**: Complete user management and assessment oversight
+• **🔐 Secure Authentication**: Role-based access control with Firebase integration
+• **📱 Responsive Design**: Optimized for desktop and mobile devices
+• **⚡ Real-time Updates**: Live data synchronization across all components
+
+## Technology Stack
 
 **Frontend:**
 - React.js with TypeScript
-- Axios (HTTP client)
-- Modern CSS with responsive design
+- Modern CSS with animations and responsive design
+- Firebase Authentication & Firestore Database
 
-## Setup Instructions
+**Backend:**
+- FastAPI (Python web framework)
+- Google Generative AI integration
+- Uvicorn ASGI server
+- Pydantic data validation
 
-### Prerequisites
-- Python 3.8+
-- Node.js 16+
-- Google Gemini API key
+**AI & Analytics:**
+- Advanced language models for question generation
+- Intelligent assessment algorithms
+- Performance analytics and reporting
 
-### 1. Get Gemini API Key
-1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Create a new API key
-3. Copy the key for later use
+## Requirements
 
-### 2. Backend Setup
-1. Navigate to the backend directory:
+**Software Requirements:**
+- Python 3.8 or higher
+- Node.js 16 or higher
+- Modern web browser (Chrome, Firefox, Safari, Edge)
+
+**Development Libraries:**
+- FastAPI framework
+- React.js ecosystem
+- Firebase SDK
+- Google AI libraries
+- Axios HTTP client
+
+**Platform Support:**
+- Windows, macOS, Linux
+- Cross-platform web deployment
+- Cloud-ready architecture
+
+**AI Models:**
+- Google Generative AI models
+- Natural language processing capabilities
+- Advanced question generation algorithms
+
+## Deployment
+
+### Prerequisites Setup
+
+1. **Clone the repository:**
    ```bash
-   cd backend
+   git clone <repository-url>
+   cd candidate-assessment-system
    ```
 
-2. Install Python dependencies:
+2. **Install Python dependencies:**
    ```bash
+   cd backend
    pip install -r requirements.txt
    ```
 
-3. Update the `.env` file with your Gemini API key:
-   ```
-   GEMINI_API_KEY=your_actual_api_key_here
-   ```
-
-4. Start the backend server:
+3. **Install Node.js dependencies:**
    ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-### 3. Frontend Setup
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install Node.js dependencies:
-   ```bash
+   cd ../frontend
    npm install
    ```
 
-3. Start the React development server:
+### Configuration
+
+4. **Configure Firebase:**
+   - Update `frontend/src/firebase.ts` with your Firebase configuration
+   - Set up Firestore database rules
+
+### Running the Application
+
+5. **Start the backend server:**
    ```bash
+   # From backend directory
+   uvicorn main:app --reload --host 0.0.0.0 --port 8000
+   ```
+
+6. **Start the frontend application:**
+   ```bash
+   # From frontend directory (new terminal)
    npm start
    ```
 
-### 4. Quick Start (Windows)
+7. **Access the application:**
+   - Frontend: `http://localhost:3000`
+   - Backend API: `http://localhost:8000`
+   - API Documentation: `http://localhost:8000/docs`
+
+### Quick Start (Windows)
+
 Alternatively, use the provided batch files:
-- Double-click `start_backend.bat` to start the backend
-- Double-click `start_frontend.bat` to start the frontend
+```bash
+# Start backend
+double-click start_backend.bat
 
-## Usage
-
-1. **Enter Topic**: Type any subject you want to be assessed on
-2. **Take Quiz**: Answer 8 multiple-choice questions
-3. **Get Results**: View your score and performance level
-4. **Study Materials**: Receive personalized learning resources
-
-## Performance Levels
-
-- **🏆 Excellent (87.5%+)**: Advanced topics and challenging resources
-- **👍 Average (50-75%)**: Targeted improvement materials for weak areas
-- **📚 Beginner (<50%)**: Comprehensive foundational learning resources
-
-## API Endpoints
-
-- `POST /api/generate-mcq`: Generate MCQ questions for a topic
-- `POST /api/submit-answers`: Submit answers and get assessment results
-- `GET /health`: Health check endpoint
-
-## Project Structure
-
-```
-project/
-├── backend/
-│   ├── app/
-│   │   ├── models/
-│   │   │   └── schemas.py
-│   │   ├── routes/
-│   │   │   └── quiz.py
-│   │   └── services/
-│   │       ├── gemini_service.py
-│   │       └── assessment_service.py
-│   ├── main.py
-│   ├── requirements.txt
-│   └── .env
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── TopicInput.tsx
-│   │   │   ├── QuizInterface.tsx
-│   │   │   └── ResultsPage.tsx
-│   │   ├── App.tsx
-│   │   ├── api.ts
-│   │   └── types.ts
-│   └── package.json
-├── start_backend.bat
-├── start_frontend.bat
-└── README.md
+# Start frontend
+double-click start_frontend.bat
 ```
 
-## Troubleshooting
+## Conclusion
 
-**Backend Issues:**
-- Ensure Python 3.8+ is installed
-- Check if Gemini API key is correctly set in `.env`
-- Verify all dependencies are installed
-
-**Frontend Issues:**
-- Ensure Node.js 16+ is installed
-- Check if backend is running on port 8000
-- Clear browser cache if needed
-
-**API Issues:**
-- Verify Gemini API key is valid and has quota
-- Check network connectivity
-- Review backend logs for detailed error messages
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## License
-
-This project is open source and available under the MIT License.
+The Candidate Assessment System revolutionizes technical recruitment by combining AI-powered question generation with intelligent evaluation algorithms. This platform not only streamlines the hiring process but also provides valuable insights into candidate capabilities, making it an essential tool for modern HR teams. With its scalable architecture and comprehensive analytics, CAS represents the future of technical skill assessment in recruitment.

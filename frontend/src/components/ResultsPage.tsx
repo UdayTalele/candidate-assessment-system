@@ -1,5 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { addDoc, collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../firebase';
+import { useAuth } from '../contexts/AuthContext';
 import { AssessmentResult } from '../types';
+import './ResultsPage.css';
 
 interface ResultsPageProps {
   results: AssessmentResult;
@@ -8,6 +12,63 @@ interface ResultsPageProps {
 }
 
 const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) => {
+  const { user } = useAuth();
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const saveQuizResult = async () => {
+      if (user && !saved) {
+        try {
+          console.log('Attempting to save quiz result for user:', user.username);
+          
+          // Simple duplicate check - look for exact same user+topic+score in last 5 minutes
+          const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+          const existingQuery = query(
+            collection(db, 'quiz_results'),
+            where('userId', '==', user.uid),
+            where('topic', '==', topic),
+            where('score', '==', results.score)
+          );
+          
+          const existingDocs = await getDocs(existingQuery);
+          
+          // Check if any recent duplicate exists
+          const recentDuplicate = existingDocs.docs.find(doc => {
+            const data = doc.data();
+            const docTime = data.completedAt?.toDate() || new Date(0);
+            return docTime > fiveMinutesAgo;
+          });
+          
+          if (!recentDuplicate) {
+            console.log('No recent duplicate found, saving quiz result');
+            await addDoc(collection(db, 'quiz_results'), {
+              userId: user.uid,
+              username: user.username,
+              topic: topic,
+              score: results.score,
+              total: results.total,
+              percentage: results.percentage,
+              level: results.level,
+              message: results.message,
+              studyMaterials: results.study_materials,
+              candidateProfile: results.candidate_profile,
+              completedAt: new Date()
+            });
+            console.log('Quiz result saved successfully');
+          } else {
+            console.log('Recent duplicate found, skipping save');
+          }
+          
+          setSaved(true);
+        } catch (error) {
+          console.error('Error saving quiz result:', error);
+        }
+      }
+    };
+
+    saveQuizResult();
+  }, [user, results, topic, saved]);
+  
   const getLevelColor = (level: string) => {
     switch (level) {
       case 'EXCELLENT': return '#4CAF50';
@@ -18,20 +79,26 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
   };
 
   return (
-    <div className="results-page">
-      <div className="results-header">
-        <h2>Assessment Results: {topic}</h2>
-        <div className="score-display">
-          <div className="score-circle" style={{ borderColor: getLevelColor(results.level) }}>
-            <span className="score">{results.score}/{results.total}</span>
-            <span className="percentage">{results.percentage.toFixed(1)}%</span>
+    <div className="results-page-fullscreen">
+      {/* Home Button */}
+      <button className="home-button-top" onClick={onRestart} title="Go to Homepage">
+        🏠 Home
+      </button>
+
+      <div className="results-content-wrapper">
+        <div className="results-header-section">
+          <h2>Assessment Results: {topic}</h2>
+          <div className="score-display">
+            <div className="score-circle" style={{ borderColor: getLevelColor(results.level) }}>
+              <span className="score">{results.score}/{results.total}</span>
+              <span className="percentage">{results.percentage.toFixed(1)}%</span>
+            </div>
+            <div className="level-badge" style={{ backgroundColor: getLevelColor(results.level) }}>
+              {results.level}
+            </div>
           </div>
-          <div className="level-badge" style={{ backgroundColor: getLevelColor(results.level) }}>
-            {results.level}
-          </div>
+          <p className="message">{results.message}</p>
         </div>
-        <p className="message">{results.message}</p>
-      </div>
 
       {results.candidate_profile && (
         <div className="candidate-profile">
@@ -111,10 +178,11 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
         </div>
       </div>
 
-      <div className="actions">
+      <div className="actions-bottom">
         <button onClick={onRestart} className="restart-btn">
-          Take Another Assessment
+          🔄 Take Another Assessment
         </button>
+      </div>
       </div>
     </div>
   );
