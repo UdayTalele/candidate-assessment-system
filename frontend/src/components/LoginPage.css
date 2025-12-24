@@ -1,12 +1,11 @@
 .login-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 50%, #0c0c0c 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   position: relative;
-  overflow: hidden;
 }
 
 .login-page::before {
@@ -16,215 +15,194 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 20% 80%, #1e3a8a22 0%, transparent 50%),
-              radial-gradient(circle at 80% 20%, #7c3aed22 0%, transparent 50%);
-  animation: backgroundShift 10s ease-in-out infinite alternate;
-}
-
-@keyframes backgroundShift {
-  0% { transform: translateX(-10px) translateY(-10px); }
-  100% { transform: translateX(10px) translateY(10px); }
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+  pointer-events: none;
 }
 
 .login-container {
+  width: 100%;
+  max-width: 480px;
   position: relative;
   z-index: 1;
 }
 
 .login-card {
-  background: rgba(20, 20, 20, 0.95);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 40px;
-  width: 100%;
-  max-width: 400px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  animation: cardFloat 6s ease-in-out infinite;
-}
-
-@keyframes cardFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  background: white;
+  border-radius: 24px;
+  box-shadow: 
+    0 25px 50px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transform: translateY(-20px);
+  position: relative;
 }
 
 .login-header {
+  background: white;
+  color: #2c3e50;
+  padding: 50px 40px 30px;
   text-align: center;
-  margin-bottom: 30px;
+  position: relative;
 }
 
 .login-header h1 {
-  color: #ffffff;
-  font-size: 2rem;
-  margin-bottom: 10px;
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+  font-size: 32px;
+  margin-bottom: 12px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea, #764ba2);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: titleGlow 3s ease-in-out infinite alternate;
-}
-
-@keyframes titleGlow {
-  0% { filter: brightness(1); }
-  100% { filter: brightness(1.2); }
+  background-clip: text;
 }
 
 .login-header p {
-  color: #9ca3af;
-  font-size: 0.9rem;
-}
-
-.auth-toggle {
-  display: flex;
-  background: rgba(30, 30, 30, 0.8);
-  border-radius: 12px;
-  padding: 4px;
-  margin-bottom: 30px;
-}
-
-.auth-toggle button {
-  flex: 1;
-  padding: 12px;
-  background: transparent;
-  border: none;
-  color: #9ca3af;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  font-size: 16px;
+  color: #6c757d;
   font-weight: 500;
 }
 
-.auth-toggle button.active {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  color: white;
-  transform: scale(1.02);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+/* Auth Toggle (Login/Sign Up tabs) */
+.auth-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 30px 40px;
 }
 
+.auth-toggle button {
+  padding: 14px 28px;
+  background: #f8f9fa;
+  border: 2px solid #e9ecef;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6c757d;
+  transition: all 0.3s ease;
+  border-radius: 50px;
+  min-width: 120px;
+  text-align: center;
+}
+
+.auth-toggle button:hover {
+  border-color: #667eea;
+  background: #f0f2ff;
+  transform: translateY(-2px);
+}
+
+.auth-toggle button.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Form Styles */
 .auth-form {
-  margin-bottom: 30px;
+  padding: 0 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .form-group {
-  margin-bottom: 20px;
   position: relative;
 }
 
 .form-group input {
   width: 100%;
-  padding: 15px 20px;
-  background: rgba(30, 30, 30, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  color: white;
-  font-size: 1rem;
+  padding: 18px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 16px;
+  font-size: 16px;
   transition: all 0.3s ease;
+  background: #fafbfc;
+  font-weight: 500;
   box-sizing: border-box;
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
   transform: translateY(-2px);
 }
 
-.form-group input::placeholder {
-  color: #6b7280;
-}
-
-.role-select {
-  width: 100%;
-  padding: 15px 20px;
-  background: rgba(30, 30, 30, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  color: white;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  box-sizing: border-box;
-  cursor: pointer;
-}
-
-.role-select:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-  transform: translateY(-2px);
-}
-
-.role-select option {
-  background: #1e1e1e;
-  color: white;
-}
-
+/* Role Selector */
 .role-selector {
-  margin-bottom: 20px;
+  margin: 10px 0;
 }
 
 .role-label {
-  color: #9ca3af;
-  font-size: 0.9rem;
+  font-size: 14px;
+  color: #2c3e50;
   margin-bottom: 12px;
+  font-weight: 600;
   text-align: center;
 }
 
 .role-buttons {
   display: flex;
-  gap: 12px;
+  justify-content: center;
+  gap: 16px;
 }
 
 .role-btn {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 16px 12px;
-  background: rgba(30, 30, 30, 0.8);
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  color: #9ca3af;
+  padding: 16px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 16px;
+  background: white;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
   transition: all 0.3s ease;
-  font-size: 0.9rem;
+  min-width: 100px;
 }
 
 .role-btn:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: #667eea;
+  background: #f0f2ff;
   transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
 }
 
 .role-btn.active {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  border-color: #3b82f6;
+  background: #667eea;
   color: white;
+  border-color: #667eea;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
 }
 
 .role-icon {
-  font-size: 1.5rem;
-  filter: grayscale(1);
-  transition: filter 0.3s ease;
+  font-size: 24px;
 }
 
-.role-btn.active .role-icon {
-  filter: grayscale(0);
-}
-
+/* Auth Button */
 .auth-button {
   width: 100%;
-  padding: 15px;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  border: none;
-  border-radius: 12px;
+  max-width: 280px;
+  margin: 25px auto 0;
+  padding: 18px 32px;
+  background: linear-gradient(135deg, #28a745, #20c997);
   color: white;
-  font-size: 1rem;
-  font-weight: 600;
+  border: none;
+  border-radius: 50px;
   cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  display: block;
 }
 
 .auth-button::before {
@@ -235,47 +213,46 @@
   width: 100%;
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s;
+  transition: left 0.6s;
 }
 
-.auth-button:hover::before {
+.auth-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #218838, #1e7e34);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+}
+
+.auth-button:hover:not(:disabled)::before {
   left: 100%;
 }
 
-.auth-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
-}
-
 .auth-button:disabled {
-  opacity: 0.7;
+  background: #cbd5e0;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
+/* Error Message */
 .error-message {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 20px;
+  color: #e53e3e;
+  font-size: 14px;
+  margin: 20px 40px;
   text-align: center;
-  animation: errorShake 0.5s ease-in-out;
+  padding: 16px 20px;
+  background: rgba(229, 62, 62, 0.1);
+  border-radius: 12px;
+  border-left: 4px solid #e53e3e;
+  font-weight: 500;
 }
 
-@keyframes errorShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
+/* Features */
 .features {
   display: flex;
   justify-content: space-around;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 30px 40px 40px;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 20px;
 }
 
 .feature {
@@ -283,47 +260,59 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #9ca3af;
-  font-size: 0.8rem;
-  animation: featureFloat 4s ease-in-out infinite;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
 }
 
-.feature:nth-child(1) { animation-delay: 0s; }
-.feature:nth-child(2) { animation-delay: 1.3s; }
-.feature:nth-child(3) { animation-delay: 2.6s; }
-
-@keyframes featureFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+.feature:hover {
+  color: #667eea;
+  transform: translateY(-2px);
 }
 
 .feature span:first-child {
-  font-size: 1.5rem;
-  filter: grayscale(1);
-  transition: filter 0.3s ease;
+  font-size: 24px;
 }
 
-.feature:hover span:first-child {
-  filter: grayscale(0);
-}
-
+/* Responsive */
 @media (max-width: 480px) {
-  .login-card {
-    padding: 30px 20px;
-    margin: 10px;
+  .login-page {
+    padding: 15px;
+  }
+  
+  .login-header {
+    padding: 40px 30px 25px;
+  }
+  
+  .auth-form {
+    padding: 0 30px 20px;
+  }
+  
+  .auth-toggle {
+    margin: 30px 30px;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .auth-toggle button {
+    min-width: 200px;
+  }
+  
+  .role-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .role-btn {
+    min-width: 150px;
   }
   
   .login-header h1 {
-    font-size: 1.5rem;
+    font-size: 28px;
   }
   
   .features {
-    flex-direction: column;
-    gap: 15px;
-  }
-  
-  .feature {
-    flex-direction: row;
-    justify-content: center;
+    padding: 30px 20px 40px;
   }
 }

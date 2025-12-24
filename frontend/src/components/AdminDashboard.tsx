@@ -3,7 +3,22 @@ import { collection, getDocs, query, orderBy, onSnapshot } from 'firebase/firest
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import UserProfile from './UserProfile';
+import OverviewSection from './admin/OverviewSection';
+import UsersSection from './admin/UsersSection';
+import AnalyticsSection from './admin/AnalyticsSection';
 import './AdminDashboard.css';
+
+interface StudyMaterials {
+  resources?: string[];
+  recommendations?: string[];
+}
+
+interface CandidateProfile {
+  strongest_skills?: string[];
+  skill_gaps?: string[];
+  experience_level?: string;
+  overall_assessment?: string;
+}
 
 interface QuizResult {
   id: string;
@@ -15,11 +30,11 @@ interface QuizResult {
   percentage: number;
   level: string;
   completedAt: Date;
-  studyMaterials?: any;
-  candidateProfile?: any;
+  studyMaterials?: StudyMaterials;
+  candidateProfile?: CandidateProfile;
 }
 
-interface UserData {
+export interface UserData {
   uid: string;
   username: string;
   email: string;
@@ -34,6 +49,7 @@ const AdminDashboard: React.FC = () => {
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [showUserDetail, setShowUserDetail] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'analytics'>('overview');
 
   useEffect(() => {
@@ -41,11 +57,10 @@ const AdminDashboard: React.FC = () => {
   }, []);
 
   const fetchUsers = async () => {
+    setRefreshing(true);
     try {
-      console.log('Fetching users...');
       const usersQuery = query(collection(db, 'users'), orderBy('createdAt', 'desc'));
       const usersSnapshot = await getDocs(usersQuery);
-      console.log('Found users:', usersSnapshot.size);
       
       // Fetch all quiz results once
       const quizQuery = query(
@@ -53,7 +68,16 @@ const AdminDashboard: React.FC = () => {
         orderBy('completedAt', 'desc')
       );
       const quizSnapshot = await getDocs(quizQuery);
-      console.log('Total quiz results in database:', quizSnapshot.size);
+      
+      // Optimize: Group quiz results by userId
+      const quizResultsByUser = new Map<string, any[]>();
+      quizSnapshot.docs.forEach(doc => {
+        const quizData = doc.data();
+        if (!quizResultsByUser.has(quizData.userId)) {
+          quizResultsByUser.set(quizData.userId, []);
+        }
+        quizResultsByUser.get(quizData.userId)!.push({ id: doc.id, ...quizData });
+      });
       
       const usersData: UserData[] = [];
       
@@ -62,63 +86,73 @@ const AdminDashboard: React.FC = () => {
         
         // Skip admin users - only show regular users
         if (userData.role === 'admin') {
-          console.log('Skipping admin user:', userData.username);
           continue;
         }
         
-        console.log('Processing user:', userData.username, 'with UID:', userData.uid);
-        
-        // Filter quiz results for this specific user only and remove duplicates
+        // Get quiz results for this user and remove duplicates
+        const userQuizResults = quizResultsByUser.get(userData.uid) || [];
         const quizResults: QuizResult[] = [];
         const seenQuizzes = new Set<string>();
         
-        quizSnapshot.docs.forEach(doc => {
-          const quizData = doc.data();
-          // Only add quiz results that belong to this specific user
-          if (quizData.userId === userData.uid) {
-            // Create a unique key to identify duplicates (userId + topic + completedAt)
-            const quizKey = `${quizData.userId}-${quizData.topic}-${quizData.completedAt?.toMillis()}`;
+        userQuizResults.forEach(quizData => {
+          // Create a unique key to identify duplicates
+          const completedAtMillis = quizData.completedAt?.toMillis?.() || 0;
+          const quizKey = `${quizData.userId}-${quizData.topic}-${completedAtMillis}`;
+          
+          if (!seenQuizzes.has(quizKey)) {
+            seenQuizzes.add(quizKey);
             
-            if (!seenQuizzes.has(quizKey)) {
-              seenQuizzes.add(quizKey);
-              console.log('Found unique quiz for user', userData.username, ':', quizData.topic);
-              quizResults.push({
-                id: doc.id,
-                userId: quizData.userId,
-                username: quizData.username,
-                topic: quizData.topic,
-                score: quizData.score,
-                total: quizData.total,
-                percentage: quizData.percentage,
-                level: quizData.level,
-                completedAt: quizData.completedAt.toDate(),
-                studyMaterials: quizData.studyMaterials,
-                candidateProfile: quizData.candidateProfile
-              });
-            } else {
-              console.log('Skipping duplicate quiz for user', userData.username, ':', quizData.topic);
+            // Safe date conversion
+            let completedAt: Date;
+            try {
+              completedAt = quizData.completedAt?.toDate?.() || new Date();
+            } catch {
+              completedAt = new Date();
             }
+            
+            quizResults.push({
+              id: quizData.id,
+              userId: quizData.userId,
+              username: quizData.username,
+              topic: quizData.topic,
+              score: quizData.score,
+              total: quizData.total,
+              percentage: quizData.percentage,
+              level: quizData.level,
+              completedAt,
+              studyMaterials: quizData.studyMaterials,
+              candidateProfile: quizData.candidateProfile
+            });
           }
         });
         
-        console.log('User', userData.username, 'has', quizResults.length, 'quiz results');
+        // Safe date conversion
+        let createdAt: Date;
+        try {
+          createdAt = userData.createdAt?.toDate?.() || new Date();
+        } catch {
+          createdAt = new Date();
+        }
         
         usersData.push({
           uid: userData.uid,
           username: userData.username,
           email: userData.email,
           role: userData.role,
-          createdAt: userData.createdAt.toDate(),
+          createdAt,
           quizResults
         });
       }
       
-      console.log('Final users data:', usersData);
       setUsers(usersData);
     } catch (error) {
       console.error('Error fetching users:', error);
     } finally {
-      setLoading(false);
+      // Add a small delay to show the loading effect
+      setTimeout(() => {
+        setLoading(false);
+        setRefreshing(false);
+      }, 500);
     }
   };
 
@@ -132,15 +166,7 @@ const AdminDashboard: React.FC = () => {
     setSelectedUser(null);
   };
 
-  const getTotalQuizzes = () => {
-    return users.reduce((total, user) => total + user.quizResults.length, 0);
-  };
 
-  const getAverageScore = () => {
-    const allResults = users.flatMap(user => user.quizResults);
-    if (allResults.length === 0) return 0;
-    return allResults.reduce((sum, result) => sum + result.percentage, 0) / allResults.length;
-  };
 
   if (loading) {
     return (
@@ -341,92 +367,30 @@ const AdminDashboard: React.FC = () => {
             <button 
               className="nav-btn refresh-btn"
               onClick={fetchUsers}
-              disabled={loading}
+              disabled={refreshing}
             >
-              🔄 Refresh
+              {refreshing ? (
+                <>
+                  <div className="refresh-spinner"></div>
+                  Refreshing...
+                </>
+              ) : (
+                '🔄 Refresh'
+              )}
             </button>
           </nav>
 
           <main className="admin-main">
             {activeTab === 'overview' && (
-              <div className="overview-section">
-                <div className="stats-grid">
-                  <div className="stat-card">
-                    <div className="stat-icon">👥</div>
-                    <div className="stat-content">
-                      <h3>{users.length}</h3>
-                      <p>Active Users</p>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">📝</div>
-                    <div className="stat-content">
-                      <h3>{getTotalQuizzes()}</h3>
-                      <p>Quizzes Taken</p>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">📊</div>
-                    <div className="stat-content">
-                      <h3>{getAverageScore().toFixed(1)}%</h3>
-                      <p>Average Score</p>
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="stat-icon">🎯</div>
-                    <div className="stat-content">
-                      <h3>1</h3>
-                      <p>Admins</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <OverviewSection users={users} />
             )}
 
             {activeTab === 'users' && (
-              <div className="users-section">
-                <div className="users-list-full">
-                  <h2>Users ({users.length})</h2>
-                  <div className="users-grid">
-                    {users.map((userData) => (
-                      <div 
-                        key={userData.uid}
-                        className="user-card-grid"
-                        onClick={() => handleUserClick(userData)}
-                      >
-                        <div className="user-avatar">
-                          {userData.username.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="user-info">
-                          <h3>{userData.username}</h3>
-                          <p>{userData.email}</p>
-                        </div>
-                        <div className="user-stats">
-                          <div className="stat">
-                            <span className="stat-number">{userData.quizResults.length}</span>
-                            <span className="stat-label">Quizzes</span>
-                          </div>
-                          <div className="stat">
-                            <span className="stat-number">
-                              {userData.quizResults.length > 0 
-                                ? (userData.quizResults.reduce((sum, r) => sum + r.percentage, 0) / userData.quizResults.length).toFixed(0)
-                                : 0}%
-                            </span>
-                            <span className="stat-label">Avg Score</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <UsersSection users={users} onUserClick={handleUserClick} />
             )}
 
             {activeTab === 'analytics' && (
-              <div className="analytics-section">
-                <h2>Analytics Coming Soon</h2>
-                <p>Advanced analytics and reporting features will be available here.</p>
-              </div>
+              <AnalyticsSection />
             )}
           </main>
         </>

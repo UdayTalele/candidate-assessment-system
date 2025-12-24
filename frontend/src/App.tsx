@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { addDoc, collection } from 'firebase/firestore';
+import { db } from './firebase';
 import './App.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import LoginPage from './components/LoginPage';
@@ -18,6 +20,7 @@ const AppContent: React.FC = () => {
   const [topic, setTopic] = useState<string>('');
   const [questions, setQuestions] = useState<MCQQuestion[]>([]);
   const [results, setResults] = useState<AssessmentResult | null>(null);
+  const saveInProgress = useRef(false);
 
   const [sessionKey, setSessionKey] = useState<string>('');
 
@@ -28,8 +31,40 @@ const AppContent: React.FC = () => {
     setCurrentState('quiz');
   };
 
-  const handleQuizComplete = (assessmentResults: AssessmentResult) => {
-    setResults(assessmentResults);
+  const handleQuizComplete = async (assessmentResults: AssessmentResult, skippedCount: number) => {
+    // Synchronous lock to prevent simultaneous calls
+    if (saveInProgress.current) return;
+    saveInProgress.current = true;
+    
+    // Save to Firebase once here
+    if (user) {
+      try {
+        await addDoc(collection(db, 'quiz_results'), {
+          userId: user.uid,
+          username: user.username,
+          topic: topic,
+          score: assessmentResults.score,
+          total: assessmentResults.total,
+          percentage: assessmentResults.percentage,
+          level: assessmentResults.level,
+          message: assessmentResults.message,
+          studyMaterials: assessmentResults.study_materials,
+          candidateProfile: assessmentResults.candidate_profile,
+          skippedQuestions: skippedCount,
+          completedAt: new Date()
+        });
+      } catch (error) {
+        console.error('Error saving quiz result:', error);
+      }
+    }
+    
+    // Add skipped count to results
+    const resultsWithSkipped = {
+      ...assessmentResults,
+      skippedQuestions: skippedCount
+    };
+    
+    setResults(resultsWithSkipped);
     setCurrentState('results');
   };
 
@@ -38,6 +73,7 @@ const AppContent: React.FC = () => {
     setTopic('');
     setQuestions([]);
     setResults(null);
+    saveInProgress.current = false; // Reset lock
   };
 
   if (!user) {

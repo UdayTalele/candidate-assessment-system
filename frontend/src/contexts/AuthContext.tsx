@@ -80,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const email = usernameDoc.data().email;
       await signInWithEmailAndPassword(auth, email, data.password);
       
-      const authorizedAdmins = ['Uday talele UT'];
+      const authorizedAdmins = ['Admin'];
       const isAuthorizedAdmin = authorizedAdmins.includes(data.username) && data.role === 'admin';
       
       const currentUser = auth.currentUser;

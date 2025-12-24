@@ -10,7 +10,7 @@ load_dotenv()
 class GeminiService:
     def __init__(self):
         genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-        self.model = genai.GenerativeModel('gemini-2.5-flash')
+        self.model = genai.GenerativeModel('gemma-3-12b-it')
     
     async def _retry_with_backoff(self, func, max_retries=3):
         for attempt in range(max_retries):

@@ -7,20 +7,27 @@ interface QuizInterfaceProps {
   topic: string;
   questions: MCQQuestion[];
   sessionKey?: string;
-  onQuizComplete: (results: AssessmentResult) => void;
+  onQuizComplete: (results: AssessmentResult, skippedCount: number) => void;
   onQuitQuiz: () => void;
 }
 
 const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, sessionKey, onQuizComplete, onQuitQuiz }) => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<number[]>(new Array(questions.length).fill(-1));
+  const [skippedQuestions, setSkippedQuestions] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
   const handleAnswerSelect = (optionIndex: number) => {
     const newAnswers = [...answers];
     newAnswers[currentQuestion] = optionIndex;
     setAnswers(newAnswers);
+    
+    // Remove from skipped if answered
+    const newSkipped = new Set(skippedQuestions);
+    newSkipped.delete(currentQuestion);
+    setSkippedQuestions(newSkipped);
   };
 
   const handleNext = () => {
@@ -35,11 +42,47 @@ const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, session
     }
   };
 
+  const handleSkip = () => {
+    const newSkipped = new Set(skippedQuestions);
+    newSkipped.add(currentQuestion);
+    setSkippedQuestions(newSkipped);
+    
+    // Clear any existing answer when skipping
+    const newAnswers = [...answers];
+    newAnswers[currentQuestion] = -1;
+    setAnswers(newAnswers);
+    
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    }
+  };
+
+  const handleQuestionJump = (questionIndex: number) => {
+    setCurrentQuestion(questionIndex);
+  };
+
+  const handleSubmitClick = () => {
+    if (skippedQuestions.size > 0) {
+      setShowSubmitConfirm(true);
+    } else {
+      handleSubmit();
+    }
+  };
+
+  const handleSubmitConfirm = () => {
+    setShowSubmitConfirm(false);
+    handleSubmit();
+  };
+
+  const handleSubmitCancel = () => {
+    setShowSubmitConfirm(false);
+  };
+
   const handleSubmit = async () => {
     setLoading(true);
     try {
       const results = await submitAnswers(topic, answers, sessionKey);
-      onQuizComplete(results);
+      onQuizComplete(results, skippedQuestions.size);
     } catch (error) {
       console.error('Error submitting answers:', error);
     } finally {
@@ -53,188 +96,161 @@ const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, session
 
   const progress = ((currentQuestion + 1) / questions.length) * 100;
   const isLastQuestion = currentQuestion === questions.length - 1;
-  const canSubmit = answers.every(answer => answer !== -1);
   const answeredCount = answers.filter(answer => answer !== -1).length;
+  const totalProcessed = answeredCount + skippedQuestions.size;
+  const canSubmit = totalProcessed === questions.length;
+  const canProceed = answers[currentQuestion] !== -1 || skippedQuestions.has(currentQuestion);
+
+  const getQuestionStatus = (index: number) => {
+    if (answers[index] !== -1) return 'answered';
+    if (skippedQuestions.has(index)) return 'skipped';
+    return 'unanswered';
+  };
 
   return (
-    <>
-      <div className="quiz-container">
-        {/* Exit Quiz Button */}
-        <button 
-          className="exit-quiz-btn"
-          onClick={() => setShowQuitConfirm(true)}
-          title="Exit Quiz"
-        >
-          ✕
-        </button>
+    <div className="quiz-interface-fullscreen">
+      <div className="quiz-layout">
+        {/* Question Numbers Sidebar */}
+        <div className="question-numbers-sidebar">
+          <div className="sidebar-header">
+            <h3>Questions</h3>
+            <div className="progress-info">
+              <span>{answeredCount}/{questions.length}</span>
+            </div>
+          </div>
+          <div className="question-numbers-grid">
+            {questions.map((_, index) => {
+              const status = getQuestionStatus(index);
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleQuestionJump(index)}
+                  className={`question-number-btn ${
+                    index === currentQuestion ? 'current' : ''
+                  } ${status}`}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <div className="quiz-wrapper">
-          {/* Left Sidebar - Progress & Navigation */}
-          <div className="quiz-sidebar">
-            <div className="quiz-info">
-              <div className="topic-badge">
-                <span className="topic-icon">🎯</span>
-                <span className="topic-name">{topic}</span>
-              </div>
-              
-              <div className="progress-section">
-                <div className="progress-header">
-                  <span className="progress-title">Progress</span>
-                  <span className="progress-percentage">{Math.round(progress)}%</span>
-                </div>
-                <div className="progress-bar">
-                  <div 
-                    className="progress-fill" 
-                    style={{ width: `${progress}%` }}
-                  ></div>
-                </div>
-                <div className="progress-stats">
-                  <span>{answeredCount}/{questions.length} Answered</span>
-                </div>
-              </div>
+        {/* Main Quiz Content */}
+        <div className="quiz-main-content">
+          <div className="quiz-header">
+            <div className="topic-info">
+              <h2>{topic} Assessment</h2>
+              <span className="question-counter">Question {currentQuestion + 1} of {questions.length}</span>
+            </div>
+            <button className="quit-btn" onClick={() => setShowQuitConfirm(true)}>✕ Quit</button>
+          </div>
 
-              <div className="question-navigator">
-                <h4>Questions</h4>
-                <div className="question-grid">
-                  {questions.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentQuestion(index)}
-                      className={`question-nav-btn ${
-                        index === currentQuestion ? 'active' : ''
-                      } ${
-                        answers[index] !== -1 ? 'answered' : ''
-                      }`}
-                    >
-                      {index + 1}
-                    </button>
-                  ))}
-                </div>
-              </div>
+          <div className="question-section">
+            <div className="question-container">
+              <h3>{questions[currentQuestion]?.question}</h3>
+            </div>
+
+            <div className="options-container">
+              {questions[currentQuestion]?.options.map((option, index) => {
+                const isSelected = answers[currentQuestion] === index;
+                const optionLetter = String.fromCharCode(65 + index);
+                
+                return (
+                  <div
+                    key={index}
+                    className={`option ${isSelected ? 'selected' : ''}`}
+                    onClick={() => handleAnswerSelect(index)}
+                  >
+                    <span className="option-letter">{optionLetter}</span>
+                    <span className="option-text">{option}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Main Content Area */}
-          <div className="quiz-main">
-            <div className="question-header">
-              <div className="question-meta">
-                <span className="question-number">Question {currentQuestion + 1}</span>
-                <span className="question-total">of {questions.length}</span>
-              </div>
-            </div>
+          <div className="quiz-navigation">
+            <button
+              onClick={handlePrevious}
+              disabled={currentQuestion === 0}
+              className="nav-button"
+            >
+              ← Previous
+            </button>
+            
+            <button
+              onClick={handleSkip}
+              className="nav-button skip-button"
+            >
+              Skip
+            </button>
 
-            <div className="question-content">
-              <div className="question-card">
-                <h2 className="question-text">
-                  {questions[currentQuestion]?.question}
-                </h2>
-              </div>
-
-              <div className="options-grid">
-                {questions[currentQuestion]?.options.map((option, index) => {
-                  const isSelected = answers[currentQuestion] === index;
-                  const optionLetter = String.fromCharCode(65 + index);
-                  
-                  return (
-                    <div
-                      key={index}
-                      className={`option-card ${
-                        isSelected ? 'selected' : ''
-                      }`}
-                      onClick={() => handleAnswerSelect(index)}
-                      style={{ animationDelay: `${index * 0.1}s` }}
-                    >
-                      <div className="option-header">
-                        <div className="option-letter">{optionLetter}</div>
-                        {isSelected && (
-                          <div className="selected-check">✓</div>
-                        )}
-                      </div>
-                      <div className="option-content">
-                        {option}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Navigation Controls */}
-            <div className="quiz-controls">
+            {isLastQuestion && canSubmit ? (
               <button
-                onClick={handlePrevious}
-                disabled={currentQuestion === 0}
-                className="control-btn secondary"
+                onClick={handleSubmitClick}
+                disabled={loading}
+                className="nav-button submit-button"
               >
-                ← Previous
+                {loading ? 'Submitting...' : 'Submit Quiz'}
               </button>
-
-              <div className="control-center">
-                <span className="answered-indicator">
-                  {answers[currentQuestion] !== -1 ? '✓ Answered' : 'Select an answer'}
-                </span>
-              </div>
-
-              {isLastQuestion ? (
-                <button
-                  onClick={handleSubmit}
-                  disabled={!canSubmit || loading}
-                  className="control-btn primary submit"
-                >
-                  {loading ? (
-                    <>
-                      <div className="btn-spinner"></div>
-                      Submitting...
-                    </>
-                  ) : (
-                    <>
-                      Submit Quiz →
-                    </>
-                  )}
-                </button>
-              ) : (
-                <button
-                  onClick={handleNext}
-                  disabled={answers[currentQuestion] === -1}
-                  className="control-btn primary"
-                >
-                  Next →
-                </button>
-              )}
-            </div>
+            ) : (
+              <button
+                onClick={handleNext}
+                disabled={!canProceed}
+                className="nav-button"
+              >
+                Next →
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Quit Confirmation Modal */}
-      {showQuitConfirm && (
+      {/* Submit Confirmation Modal */}
+      {showSubmitConfirm && (
         <div className="modal-overlay">
-          <div className="quit-modal">
+          <div className="submit-confirm-modal">
             <div className="modal-header">
-              <h3>⚠️ Quit Quiz?</h3>
+              <h3>⚠️ Skipped Questions Detected</h3>
             </div>
             <div className="modal-content">
-              <p>Are you sure you want to quit this assessment?</p>
-              <p className="modal-warning">Your progress will not be saved.</p>
+              <p>You have <strong>{skippedQuestions.size} skipped question{skippedQuestions.size > 1 ? 's' : ''}</strong>.</p>
+              <p>These questions will not be counted in your assessment.</p>
+              <p className="modal-warning">Do you want to submit the quiz anyway?</p>
             </div>
             <div className="modal-actions">
               <button 
                 className="modal-btn secondary"
-                onClick={() => setShowQuitConfirm(false)}
+                onClick={handleSubmitCancel}
               >
-                Continue Quiz
+                Cancel
               </button>
               <button 
-                className="modal-btn danger"
-                onClick={handleQuitConfirm}
+                className="modal-btn primary"
+                onClick={handleSubmitConfirm}
               >
-                Quit Quiz
+                Submit Quiz
               </button>
             </div>
           </div>
         </div>
       )}
-    </>
+
+      {/* Quit Confirmation Modal */}
+      {showQuitConfirm && (
+        <div className="modal-overlay">
+          <div className="quit-modal">
+            <h3>Quit Quiz?</h3>
+            <p>Your progress will not be saved.</p>
+            <div className="modal-actions">
+              <button onClick={() => setShowQuitConfirm(false)}>Continue</button>
+              <button onClick={handleQuitConfirm}>Quit</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

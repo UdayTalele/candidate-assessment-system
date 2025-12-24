@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import { addDoc, collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '../firebase';
+import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AssessmentResult } from '../types';
 import './ResultsPage.css';
@@ -15,49 +13,23 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
   const { user } = useAuth();
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
+  /*useEffect(() => {
     const saveQuizResult = async () => {
-      if (user && !saved) {
+      /*if (user && !saved) {
         try {
-          console.log('Attempting to save quiz result for user:', user.username);
-          
-          // Simple duplicate check - look for exact same user+topic+score in last 5 minutes
-          const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-          const existingQuery = query(
-            collection(db, 'quiz_results'),
-            where('userId', '==', user.uid),
-            where('topic', '==', topic),
-            where('score', '==', results.score)
-          );
-          
-          const existingDocs = await getDocs(existingQuery);
-          
-          // Check if any recent duplicate exists
-          const recentDuplicate = existingDocs.docs.find(doc => {
-            const data = doc.data();
-            const docTime = data.completedAt?.toDate() || new Date(0);
-            return docTime > fiveMinutesAgo;
+          await addDoc(collection(db, 'quiz_results'), {
+            userId: user.uid,
+            username: user.username,
+            topic: topic,
+            score: results.score,
+            total: results.total,
+            percentage: results.percentage,
+            level: results.level,
+            message: results.message,
+            studyMaterials: results.study_materials,
+            candidateProfile: results.candidate_profile,
+            completedAt: new Date()
           });
-          
-          if (!recentDuplicate) {
-            console.log('No recent duplicate found, saving quiz result');
-            await addDoc(collection(db, 'quiz_results'), {
-              userId: user.uid,
-              username: user.username,
-              topic: topic,
-              score: results.score,
-              total: results.total,
-              percentage: results.percentage,
-              level: results.level,
-              message: results.message,
-              studyMaterials: results.study_materials,
-              candidateProfile: results.candidate_profile,
-              completedAt: new Date()
-            });
-            console.log('Quiz result saved successfully');
-          } else {
-            console.log('Recent duplicate found, skipping save');
-          }
           
           setSaved(true);
         } catch (error) {
@@ -67,7 +39,7 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
     };
 
     saveQuizResult();
-  }, [user, results, topic, saved]);
+  }, []);*/
   
   const getLevelColor = (level: string) => {
     switch (level) {
@@ -97,6 +69,22 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
               {results.level}
             </div>
           </div>
+          
+          <div className="quiz-stats">
+            <div className="stat-item">
+              <span className="stat-number">{results.score}</span>
+              <span className="stat-label">Correct Answers</span>
+            </div>
+            <div className="stat-item">
+              <span className="stat-number">{results.total - results.score - (results.skippedQuestions || 0)}</span>
+              <span className="stat-label">Wrong Answers</span>
+            </div>
+            <div className="stat-item skipped">
+              <span className="stat-number">{results.skippedQuestions || 0}</span>
+              <span className="stat-label">Skipped Questions</span>
+            </div>
+          </div>
+          
           <p className="message">{results.message}</p>
         </div>
 
@@ -178,11 +166,6 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
         </div>
       </div>
 
-      <div className="actions-bottom">
-        <button onClick={onRestart} className="restart-btn">
-          🔄 Take Another Assessment
-        </button>
-      </div>
       </div>
     </div>
   );

@@ -31,6 +31,7 @@ export interface AssessmentResult {
   message: string;
   study_materials: StudyMaterial;
   candidate_profile?: CandidateProfile;
+  skippedQuestions?: number;
 }
 
 export interface User {

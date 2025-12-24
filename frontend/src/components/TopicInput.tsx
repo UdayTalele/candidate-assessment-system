@@ -68,7 +68,7 @@ const TopicInput: React.FC<TopicInputProps> = ({ onTopicSubmit }) => {
                 {loading ? (
                   <>
                     <div className="loading-spinner"></div>
-                    Generating Questions...
+                    Getting the quiz ready...
                   </>
                 ) : (
                   <>
