@@ -53,7 +53,7 @@ Our solution addresses these challenges by:
 - Python 3.8 or higher
 - Node.js 16 or higher
 - Modern web browser (Chrome, Firefox, Safari, Edge)
-
+- developement python version = Python 3.12.2
 **Development Libraries:**
 - FastAPI framework
 - React.js ecosystem

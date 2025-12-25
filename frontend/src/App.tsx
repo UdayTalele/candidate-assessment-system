@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { addDoc, collection } from 'firebase/firestore';
 import { db } from './firebase';
+
 import './App.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import LoginPage from './components/LoginPage';
@@ -31,7 +32,7 @@ const AppContent: React.FC = () => {
     setCurrentState('quiz');
   };
 
-  const handleQuizComplete = async (assessmentResults: AssessmentResult, skippedCount: number) => {
+  const handleQuizComplete = async (assessmentResults: AssessmentResult) => {
     // Synchronous lock to prevent simultaneous calls
     if (saveInProgress.current) return;
     saveInProgress.current = true;
@@ -50,7 +51,6 @@ const AppContent: React.FC = () => {
           message: assessmentResults.message,
           studyMaterials: assessmentResults.study_materials,
           candidateProfile: assessmentResults.candidate_profile,
-          skippedQuestions: skippedCount,
           completedAt: new Date()
         });
       } catch (error) {
@@ -58,13 +58,7 @@ const AppContent: React.FC = () => {
       }
     }
     
-    // Add skipped count to results
-    const resultsWithSkipped = {
-      ...assessmentResults,
-      skippedQuestions: skippedCount
-    };
-    
-    setResults(resultsWithSkipped);
+    setResults(assessmentResults);
     setCurrentState('results');
   };
 
