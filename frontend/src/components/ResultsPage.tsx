@@ -13,33 +13,6 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
   const { user } = useAuth();
   const [saved, setSaved] = useState(false);
 
-  /*useEffect(() => {
-    const saveQuizResult = async () => {
-      /*if (user && !saved) {
-        try {
-          await addDoc(collection(db, 'quiz_results'), {
-            userId: user.uid,
-            username: user.username,
-            topic: topic,
-            score: results.score,
-            total: results.total,
-            percentage: results.percentage,
-            level: results.level,
-            message: results.message,
-            studyMaterials: results.study_materials,
-            candidateProfile: results.candidate_profile,
-            completedAt: new Date()
-          });
-          
-          setSaved(true);
-        } catch (error) {
-          console.error('Error saving quiz result:', error);
-        }
-      }
-    };
-
-    saveQuizResult();
-  }, []);*/
   
   const getLevelColor = (level: string) => {
     switch (level) {
@@ -69,22 +42,6 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
               {results.level}
             </div>
           </div>
-          
-          <div className="quiz-stats">
-            <div className="stat-item">
-              <span className="stat-number">{results.score}</span>
-              <span className="stat-label">Correct Answers</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-number">{results.total - results.score - (results.skippedQuestions || 0)}</span>
-              <span className="stat-label">Wrong Answers</span>
-            </div>
-            <div className="stat-item skipped">
-              <span className="stat-number">{results.skippedQuestions || 0}</span>
-              <span className="stat-label">Skipped Questions</span>
-            </div>
-          </div>
-          
           <p className="message">{results.message}</p>
         </div>
 
@@ -166,6 +123,11 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
         </div>
       </div>
 
+      <div className="actions-bottom">
+        <button onClick={onRestart} className="restart-btn">
+          🔄 Take Another Assessment
+        </button>
+      </div>
       </div>
     </div>
   );
