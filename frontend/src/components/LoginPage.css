@@ -1,0 +1,318 @@
+.login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+}
+
+.login-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+  z-index: 1;
+}
+
+.login-card {
+  background: white;
+  border-radius: 24px;
+  box-shadow: 
+    0 25px 50px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transform: translateY(-20px);
+  position: relative;
+}
+
+.login-header {
+  background: white;
+  color: #2c3e50;
+  padding: 50px 40px 30px;
+  text-align: center;
+  position: relative;
+}
+
+.login-header h1 {
+  font-size: 32px;
+  margin-bottom: 12px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-header p {
+  font-size: 16px;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* Auth Toggle (Login/Sign Up tabs) */
+.auth-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 30px 40px;
+}
+
+.auth-toggle button {
+  padding: 14px 28px;
+  background: #f8f9fa;
+  border: 2px solid #e9ecef;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6c757d;
+  transition: all 0.3s ease;
+  border-radius: 50px;
+  min-width: 120px;
+  text-align: center;
+}
+
+.auth-toggle button:hover {
+  border-color: #667eea;
+  background: #f0f2ff;
+  transform: translateY(-2px);
+}
+
+.auth-toggle button.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Form Styles */
+.auth-form {
+  padding: 0 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  position: relative;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 18px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 16px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: #fafbfc;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Role Selector */
+.role-selector {
+  margin: 10px 0;
+}
+
+.role-label {
+  font-size: 14px;
+  color: #2c3e50;
+  margin-bottom: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.role-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.role-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 2px solid #e9ecef;
+  border-radius: 16px;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.role-btn:hover {
+  border-color: #667eea;
+  background: #f0f2ff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.role-btn.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+}
+
+.role-icon {
+  font-size: 24px;
+}
+
+/* Auth Button */
+.auth-button {
+  width: 100%;
+  max-width: 280px;
+  margin: 25px auto 0;
+  padding: 18px 32px;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+
+.auth-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s;
+}
+
+.auth-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #218838, #1e7e34);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+}
+
+.auth-button:hover:not(:disabled)::before {
+  left: 100%;
+}
+
+.auth-button:disabled {
+  background: #cbd5e0;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Error Message */
+.error-message {
+  color: #e53e3e;
+  font-size: 14px;
+  margin: 20px 40px;
+  text-align: center;
+  padding: 16px 20px;
+  background: rgba(229, 62, 62, 0.1);
+  border-radius: 12px;
+  border-left: 4px solid #e53e3e;
+  font-weight: 500;
+}
+
+/* Features */
+.features {
+  display: flex;
+  justify-content: space-around;
+  padding: 30px 40px 40px;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 20px;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.feature:hover {
+  color: #667eea;
+  transform: translateY(-2px);
+}
+
+.feature span:first-child {
+  font-size: 24px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .login-page {
+    padding: 15px;
+  }
+  
+  .login-header {
+    padding: 40px 30px 25px;
+  }
+  
+  .auth-form {
+    padding: 0 30px 20px;
+  }
+  
+  .auth-toggle {
+    margin: 30px 30px;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .auth-toggle button {
+    min-width: 200px;
+  }
+  
+  .role-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .role-btn {
+    min-width: 150px;
+  }
+  
+  .login-header h1 {
+    font-size: 28px;
+  }
+  
+  .features {
+    padding: 30px 20px 40px;
+  }
+}

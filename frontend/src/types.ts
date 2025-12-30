@@ -6,6 +6,7 @@ export interface MCQQuestion {
 
 export interface MCQResponse {
   questions: MCQQuestion[];
+  session_key?: string;
 }
 
 export interface StudyMaterial {
@@ -30,4 +31,25 @@ export interface AssessmentResult {
   message: string;
   study_materials: StudyMaterial;
   candidate_profile?: CandidateProfile;
+  skippedQuestions?: number;
+}
+
+export interface User {
+  uid: string;
+  email: string;
+  username: string;
+  role: 'user' | 'admin';
+  createdAt: Date;
+}
+
+export interface SignUpData {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginData {
+  username: string;
+  password: string;
+  role: 'user' | 'admin';
 }

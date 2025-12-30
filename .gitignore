@@ -3,7 +3,6 @@ node_modules/
 */node_modules/
 
 # Environment variables
-.env
 .env.local
 .env.development.local
 .env.test.local
@@ -12,6 +11,21 @@ node_modules/
 # Build outputs
 build/
 dist/
+out/
+*.tgz
+*.tar.gz
+
+# React/Node.js specific
+.eslintcache
+*.tsbuildinfo
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.npm
+.yarn-integrity
+yarn.lock
+package-lock.json
 
 # Logs
 npm-debug.log*
@@ -34,6 +48,14 @@ coverage/
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
+
+# Editor backups
+*~
+*.bak
+*.tmp
+*.temp
 
 # OS generated files
 .DS_Store
@@ -49,8 +71,38 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.mypy_cache/
+.dmypy.json
+dmypy.json
 
 # Virtual environments
 venv/
 env/
 ENV/
+.venv/
+.env/
+pyvenv.cfg
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# PEP 582
+__pypackages__/

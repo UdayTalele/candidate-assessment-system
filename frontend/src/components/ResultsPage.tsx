@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import { AssessmentResult } from '../types';
+import './ResultsPage.css';
 
 interface ResultsPageProps {
   results: AssessmentResult;
@@ -8,6 +10,10 @@ interface ResultsPageProps {
 }
 
 const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) => {
+  const { user } = useAuth();
+  const [saved, setSaved] = useState(false);
+
+  
   const getLevelColor = (level: string) => {
     switch (level) {
       case 'EXCELLENT': return '#4CAF50';
@@ -18,20 +24,26 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
   };
 
   return (
-    <div className="results-page">
-      <div className="results-header">
-        <h2>Assessment Results: {topic}</h2>
-        <div className="score-display">
-          <div className="score-circle" style={{ borderColor: getLevelColor(results.level) }}>
-            <span className="score">{results.score}/{results.total}</span>
-            <span className="percentage">{results.percentage.toFixed(1)}%</span>
+    <div className="results-page-fullscreen">
+      {/* Home Button */}
+      <button className="home-button-top" onClick={onRestart} title="Go to Homepage">
+        🏠 Home
+      </button>
+
+      <div className="results-content-wrapper">
+        <div className="results-header-section">
+          <h2>Assessment Results: {topic}</h2>
+          <div className="score-display">
+            <div className="score-circle" style={{ borderColor: getLevelColor(results.level) }}>
+              <span className="score">{results.score}/{results.total}</span>
+              <span className="percentage">{results.percentage.toFixed(1)}%</span>
+            </div>
+            <div className="level-badge" style={{ backgroundColor: getLevelColor(results.level) }}>
+              {results.level}
+            </div>
           </div>
-          <div className="level-badge" style={{ backgroundColor: getLevelColor(results.level) }}>
-            {results.level}
-          </div>
+          <p className="message">{results.message}</p>
         </div>
-        <p className="message">{results.message}</p>
-      </div>
 
       {results.candidate_profile && (
         <div className="candidate-profile">
@@ -111,10 +123,11 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
         </div>
       </div>
 
-      <div className="actions">
+      <div className="actions-bottom">
         <button onClick={onRestart} className="restart-btn">
-          Take Another Assessment
+          🔄 Take Another Assessment
         </button>
+      </div>
       </div>
     </div>
   );
