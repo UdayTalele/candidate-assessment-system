@@ -13,14 +13,14 @@ The traditional recruitment process faces several challenges in technical skill 
 
 Our solution addresses these challenges by:
 
-• **Automated Question Generation**: AI generates 25 comprehensive questions tailored to specific technical domains
+• **Automated Question Generation**: AI generates 20+ comprehensive questions tailored to specific technical domains
 • **Intelligent Assessment**: Advanced algorithms evaluate responses and provide detailed performance metrics
 • **Scalable Platform**: Support for multiple concurrent assessments with real-time processing
 • **Comprehensive Analytics**: Detailed candidate profiles with skill analysis and improvement recommendations
 
 ## Key Features
 
-• **🎯 Dynamic Question Generation**: AI-powered creation of 25 technical questions per assessment
+• **🎯 Dynamic Question Generation**: AI-powered creation of 20+ technical questions per assessment
 • **📊 Multi-Level Evaluation**: Performance categorization (Excellent, Average, Beginner)
 • **🧠 Intelligent Skill Analysis**: Detailed breakdown of candidate strengths and weaknesses
 • **📈 Real-time Analytics**: Live performance tracking and comprehensive reporting
@@ -50,7 +50,7 @@ Our solution addresses these challenges by:
 ## Requirements
 
 **Software Requirements:**
-- Python 3.8 or higher
+- Python 3.10 or higher
 - Node.js 16 or higher
 - Modern web browser (Chrome, Firefox, Safari, Edge)
 - developement python version = Python 3.12.2
@@ -61,15 +61,6 @@ Our solution addresses these challenges by:
 - Google AI libraries
 - Axios HTTP client
 
-**Platform Support:**
-- Windows, macOS, Linux
-- Cross-platform web deployment
-- Cloud-ready architecture
-
-**AI Models:**
-- Google Generative AI models
-- Natural language processing capabilities
-- Advanced question generation algorithms
 
 ## Deployment
 
