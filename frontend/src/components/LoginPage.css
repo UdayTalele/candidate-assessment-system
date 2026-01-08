@@ -1,6 +1,6 @@
 .login-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-color: #F8F5E4;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,8 +16,8 @@
   right: 0;
   bottom: 0;
   background-image: 
-    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+    radial-gradient(circle at 20% 30%, rgba(74, 93, 78, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(74, 93, 78, 0.02) 0%, transparent 40%);
   pointer-events: none;
 }
 
@@ -29,11 +29,10 @@
 }
 
 .login-card {
-  background: white;
-  border-radius: 24px;
-  box-shadow: 
-    0 25px 50px rgba(0, 0, 0, 0.25),
-    0 0 0 1px rgba(255, 255, 255, 0.05);
+  background: #FFFFFF;
+  border: 1px solid rgba(74, 93, 78, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(74, 93, 78, 0.1);
   overflow: hidden;
   transform: translateY(-20px);
   position: relative;
@@ -48,18 +47,17 @@
 }
 
 .login-header h1 {
+  font-family: 'Playfair Display', serif;
   font-size: 32px;
   margin-bottom: 12px;
   font-weight: 700;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #4A5D4E;
 }
 
 .login-header p {
+  font-family: 'Inter', sans-serif;
   font-size: 16px;
-  color: #6c757d;
+  color: #888;
   font-weight: 500;
 }
 
@@ -67,36 +65,35 @@
 .auth-toggle {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  gap: 0;
   margin: 30px 40px;
+  background: #F8F5E4;
+  border-radius: 8px;
+  padding: 4px;
 }
 
 .auth-toggle button {
   padding: 14px 28px;
-  background: #f8f9fa;
-  border: 2px solid #e9ecef;
+  background: transparent;
+  border: none;
   cursor: pointer;
+  font-family: 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 600;
-  color: #6c757d;
+  color: #4A5D4E;
   transition: all 0.3s ease;
-  border-radius: 50px;
+  border-radius: 6px;
   min-width: 120px;
   text-align: center;
 }
 
 .auth-toggle button:hover {
-  border-color: #667eea;
-  background: #f0f2ff;
-  transform: translateY(-2px);
+  background: rgba(74, 93, 78, 0.1);
 }
 
 .auth-toggle button.active {
-  background: #667eea;
-  color: white;
-  border-color: #667eea;
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
-  transform: translateY(-2px);
+  background: #4A5D4E;
+  color: #FFFFFF;
 }
 
 /* Form Styles */
@@ -114,21 +111,27 @@
 .form-group input {
   width: 100%;
   padding: 18px 20px;
-  border: 2px solid #e9ecef;
-  border-radius: 16px;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
   font-size: 16px;
   transition: all 0.3s ease;
-  background: #fafbfc;
+  background: #FAFAFA;
+  color: #2C3333;
   font-weight: 500;
   box-sizing: border-box;
 }
 
+.form-group input::placeholder {
+  color: #888;
+  font-family: 'Inter', sans-serif;
+}
+
 .form-group input:focus {
   outline: none;
-  border-color: #667eea;
-  background: white;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-  transform: translateY(-2px);
+  border: 1.5px solid #B79455;
+  background: #FFFFFF;
+  box-shadow: none;
 }
 
 /* Role Selector */
@@ -137,8 +140,9 @@
 }
 
 .role-label {
+  font-family: 'Inter', sans-serif;
   font-size: 14px;
-  color: #2c3e50;
+  color: #888;
   margin-bottom: 12px;
   font-weight: 600;
   text-align: center;
@@ -156,30 +160,29 @@
   align-items: center;
   gap: 8px;
   padding: 16px 20px;
-  border: 2px solid #e9ecef;
-  border-radius: 16px;
-  background: white;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  background: #FAFAFA;
   cursor: pointer;
+  font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #495057;
+  color: #2C3333;
   transition: all 0.3s ease;
   min-width: 100px;
 }
 
 .role-btn:hover {
-  border-color: #667eea;
-  background: #f0f2ff;
+  border-color: #B79455;
+  background: #FFFFFF;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
 }
 
 .role-btn.active {
-  background: #667eea;
-  color: white;
-  border-color: #667eea;
+  background: #4A5D4E;
+  color: #FFFFFF;
+  border-color: #4A5D4E;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
 }
 
 .role-icon {
@@ -192,11 +195,12 @@
   max-width: 280px;
   margin: 25px auto 0;
   padding: 18px 32px;
-  background: linear-gradient(135deg, #28a745, #20c997);
-  color: white;
+  background: #4A5D4E;
+  color: #FFFFFF;
   border: none;
-  border-radius: 50px;
+  border-radius: 8px;
   cursor: pointer;
+  font-family: 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 700;
   transition: all 0.3s ease;
@@ -205,25 +209,10 @@
   display: block;
 }
 
-.auth-button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.6s;
-}
-
 .auth-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #218838, #1e7e34);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
-}
-
-.auth-button:hover:not(:disabled)::before {
-  left: 100%;
+  background: #3d4f41;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(74, 93, 78, 0.3);
 }
 
 .auth-button:disabled {
@@ -260,14 +249,15 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #718096;
+  color: #4A5D4E;
+  font-family: 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 500;
   transition: all 0.3s ease;
 }
 
 .feature:hover {
-  color: #667eea;
+  color: #3d4f41;
   transform: translateY(-2px);
 }
 
