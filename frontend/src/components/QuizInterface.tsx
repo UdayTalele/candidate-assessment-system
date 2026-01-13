@@ -7,7 +7,7 @@ interface QuizInterfaceProps {
   topic: string;
   questions: MCQQuestion[];
   sessionKey?: string;
-  onQuizComplete: (results: AssessmentResult, skippedCount: number) => void;
+  onQuizComplete: (results: AssessmentResult) => void;
   onQuitQuiz: () => void;
 }
 
@@ -82,7 +82,9 @@ const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, session
     setLoading(true);
     try {
       const results = await submitAnswers(topic, answers, sessionKey);
-      onQuizComplete(results, skippedQuestions.size);
+      // Add skipped questions count to results
+      results.skippedQuestions = skippedQuestions.size;
+      onQuizComplete(results);
     } catch (error) {
       console.error('Error submitting answers:', error);
     } finally {

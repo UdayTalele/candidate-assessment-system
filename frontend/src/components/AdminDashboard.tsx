@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { collection, getDocs, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
-import UserProfile from './UserProfile';
 import OverviewSection from './admin/OverviewSection';
 import UsersSection from './admin/UsersSection';
 import AnalyticsSection from './admin/AnalyticsSection';
@@ -44,9 +43,10 @@ export interface UserData {
 }
 
 const AdminDashboard: React.FC = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [users, setUsers] = useState<UserData[]>([]);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
+  const [selectedQuiz, setSelectedQuiz] = useState<QuizResult | null>(null);
   const [showUserDetail, setShowUserDetail] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -164,6 +164,15 @@ const AdminDashboard: React.FC = () => {
   const handleBackToList = () => {
     setShowUserDetail(false);
     setSelectedUser(null);
+    setSelectedQuiz(null);
+  };
+
+  const handleQuizClick = (quiz: QuizResult) => {
+    setSelectedQuiz(quiz);
+  };
+
+  const handleBackToUser = () => {
+    setSelectedQuiz(null);
   };
 
 
@@ -185,149 +194,108 @@ const AdminDashboard: React.FC = () => {
           <div className="user-detail-page">
             <div className="user-detail-header">
               <button className="back-button" onClick={handleBackToList}>
-                ← Back to Users
+                ← Back
               </button>
-              <div className="user-detail-title">
-                <div className="user-detail-avatar-large">
-                  {selectedUser.username.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <h1>{selectedUser.username}</h1>
-                  <p>{selectedUser.email}</p>
-                  <span className="user-detail-stats">
-                    {selectedUser.quizResults.length} Quizzes Completed
-                  </span>
-                </div>
+              <div className="user-detail-avatar-large">
+                {selectedUser.username.charAt(0).toUpperCase()}
+              </div>
+              <div className="user-detail-info">
+                <h1>{selectedUser.username}</h1>
+                <p>{selectedUser.email}</p>
+              </div>
+              <div className="user-detail-stats">
+                <span className="total-quizzes">{selectedUser.quizResults.length}</span>
+                <span className="stats-label">Total Quizzes</span>
               </div>
             </div>
 
-            <div className="quiz-history-grid">
-              {selectedUser.quizResults.length === 0 ? (
-                <div className="no-quizzes-message">
-                  <div className="no-quiz-icon">📝</div>
-                  <h3>No Quizzes Taken Yet</h3>
-                  <p>This user hasn't completed any assessments.</p>
-                </div>
-              ) : (
-                selectedUser.quizResults.map((result, index) => (
-                  <div key={result.id} className="quiz-detail-card" style={{animationDelay: `${index * 0.1}s`}}>
-                    {/* Quiz Header */}
-                    <div className="quiz-detail-header">
-                      <div className="quiz-topic-section">
-                        <h3>{result.topic}</h3>
-                        <span className={`quiz-level-badge ${result.level.toLowerCase()}`}>
-                          {result.level}
-                        </span>
-                      </div>
-                      <div className="quiz-date-section">
-                        <span className="date-text">📅 {result.completedAt.toLocaleDateString()}</span>
-                        <span className="time-text">🕒 {result.completedAt.toLocaleTimeString()}</span>
-                      </div>
-                    </div>
-
-                    {/* Score Section */}
-                    <div className="quiz-score-section">
-                      <div className="score-display-large">
-                        <div className="score-circle-large">
-                          <span className="score-number">{result.score}</span>
-                          <span className="score-divider">/</span>
-                          <span className="score-total">{result.total}</span>
-                        </div>
-                        <div className="percentage-large">
-                          <span className="percentage-number">{result.percentage}%</span>
-                          <span className="percentage-label">Overall Score</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Candidate Assessment Section */}
-                    {result.candidateProfile && (
-                      <div className="candidate-assessment">
-                        <h4 className="assessment-title">🎯 Candidate Assessment</h4>
-                        
-                        <div className="assessment-grid">
-                          {/* Strongest Skills */}
-                          <div className="assessment-section skills-section">
-                            <div className="section-header">
-                              <span className="section-icon">💪</span>
-                              <h5>Strongest Skills</h5>
-                            </div>
-                            <div className="skills-container">
-                              {result.candidateProfile.strongest_skills && result.candidateProfile.strongest_skills.length > 0 ? (
-                                result.candidateProfile.strongest_skills.map((skill: string, idx: number) => (
-                                  <span key={idx} className="skill-tag" style={{animationDelay: `${idx * 0.1}s`}}>
-                                    {skill}
-                                  </span>
-                                ))
-                              ) : (
-                                <span className="no-data">No skills data available</span>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Experience Level */}
-                          <div className="assessment-section experience-section">
-                            <div className="section-header">
-                              <span className="section-icon">📊</span>
-                              <h5>Experience Level</h5>
-                            </div>
-                            <div className="experience-badge">
-                              {result.candidateProfile.experience_level}
-                            </div>
-                          </div>
-
-                          {/* Job Role Suitability */}
-                          <div className="assessment-section job-role-section">
-                            <div className="section-header">
-                              <span className="section-icon">💼</span>
-                              <h5>Suitable Job Role</h5>
-                            </div>
-                            <div className="job-role-display">
-                              {result.level === 'EXCELLENT' ? 'Senior Developer' : 
-                               result.level === 'AVERAGE' ? 'Mid-Level Developer' : 
-                               'Junior Developer'}
-                            </div>
-                          </div>
-
-                          {/* Areas for Improvement */}
-                          <div className="assessment-section improvement-section">
-                            <div className="section-header">
-                              <span className="section-icon">🔧</span>
-                              <h5>Areas for Improvement</h5>
-                            </div>
-                            <div className="improvement-list">
-                              {result.candidateProfile.skill_gaps && result.candidateProfile.skill_gaps.length > 0 ? (
-                                result.candidateProfile.skill_gaps.map((gap: string, idx: number) => (
-                                  <div key={idx} className="improvement-item" style={{animationDelay: `${idx * 0.1}s`}}>
-                                    <span className="improvement-bullet">•</span>
-                                    <span>{gap}</span>
-                                  </div>
-                                ))
-                              ) : (
-                                <span className="no-data">No improvement areas identified</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Overall Assessment */}
-                        {result.candidateProfile.overall_assessment && (
-                          <div className="overall-assessment">
-                            <div className="section-header">
-                              <span className="section-icon">📋</span>
-                              <h5>Overall Assessment</h5>
-                            </div>
-                            <p className="assessment-summary">
-                              {result.candidateProfile.overall_assessment}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    )}
+            {selectedQuiz ? (
+              <div className="quiz-detail-view">
+                <div className="quiz-detail-header">
+                  <button className="back-button" onClick={handleBackToUser}>
+                    ← Back to {selectedUser.username}
+                  </button>
+                  <div className="quiz-detail-info">
+                    <h2>{selectedQuiz.topic} Assessment</h2>
+                    <p>{selectedQuiz.completedAt.toLocaleDateString()} at {selectedQuiz.completedAt.toLocaleTimeString()}</p>
                   </div>
-                ))
-              )}
-            </div>
+                  <div className="quiz-score-display">
+                    <span className={`quiz-score ${selectedQuiz.percentage >= 50 ? 'high' : 'low'}`}>
+                      {selectedQuiz.percentage.toFixed(0)}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="quiz-assessment-content">
+                  {selectedQuiz.candidateProfile && (
+                    <>
+                      <div className="assessment-section">
+                        <h3>Strongest Skills</h3>
+                        <div className="skills-list">
+                          {selectedQuiz.candidateProfile.strongest_skills?.map((skill, idx) => (
+                            <span key={idx} className="skill-tag">{skill}</span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="assessment-section">
+                        <h3>Experience Level</h3>
+                        <div className="experience-badge">
+                          {selectedQuiz.candidateProfile.experience_level}
+                        </div>
+                      </div>
+
+                      <div className="assessment-section">
+                        <h3>Areas for Improvement</h3>
+                        <div className="improvement-list">
+                          {selectedQuiz.candidateProfile.skill_gaps?.map((gap, idx) => (
+                            <div key={idx} className="improvement-item">
+                              <span className="improvement-bullet">•</span>
+                              <span>{gap}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="assessment-section full-width">
+                        <h3>Overall Assessment</h3>
+                        <p className="assessment-summary">
+                          {selectedQuiz.candidateProfile.overall_assessment}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="quiz-history-grid">
+                {selectedUser.quizResults.length === 0 ? (
+                  <div className="no-quizzes-message">
+                    <div className="no-quiz-icon">📝</div>
+                    <h3>No Quizzes Taken Yet</h3>
+                    <p>This user hasn't completed any assessments.</p>
+                  </div>
+                ) : (
+                  selectedUser.quizResults.map((result, index) => (
+                    <div key={result.id} className="quiz-detail-card">
+                      <div className="quiz-info">
+                        <h3 className="quiz-subject">{result.topic}</h3>
+                        <p className="quiz-date">{result.completedAt.toLocaleDateString()} at {result.completedAt.toLocaleTimeString()}</p>
+                      </div>
+                      <div className={`quiz-score ${result.percentage >= 50 ? 'high' : 'low'}`}>
+                        {result.percentage.toFixed(0)}%
+                      </div>
+                      <button 
+                        className="view-result-btn"
+                        onClick={() => handleQuizClick(result)}
+                      >
+                        View Result
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -341,7 +309,18 @@ const AdminDashboard: React.FC = () => {
                 <h1>👑 Admin Dashboard</h1>
                 <p>Manage users and view assessment analytics</p>
               </div>
-              <UserProfile />
+              <div className="admin-header-right">
+                <div className="admin-info">
+                  <span className="admin-name">{user?.username || 'Admin'}</span>
+                  <span className="admin-email">{user?.email || 'admin@example.com'}</span>
+                </div>
+                <div className="admin-profile">
+                  {user?.username?.charAt(0).toUpperCase() || 'A'}
+                </div>
+                <button className="logout-btn" onClick={logout}>
+                  Logout
+                </button>
+              </div>
             </div>
           </header>
 

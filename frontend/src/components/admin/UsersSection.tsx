@@ -39,6 +39,9 @@ const UsersSection: React.FC<UsersSectionProps> = ({ users, onUserClick }) => {
                   <span className="stat-label">Avg Score</span>
                 </div>
               </div>
+              <div className="view-profile-cue">
+                View Profile →
+              </div>
             </div>
           ))}
         </div>

@@ -42,6 +42,21 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
               {results.level}
             </div>
           </div>
+        {/* Quiz Statistics */}
+        <div className="quiz-stats">
+          <div className="stat-item">
+            <span className="stat-number">{results.score}</span>
+            <span className="stat-label">Correct</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-number">{results.total - results.score - (results.skippedQuestions || 0)}</span>
+            <span className="stat-label">Wrong</span>
+          </div>
+          <div className="stat-item skipped">
+            <span className="stat-number">{results.skippedQuestions || 0}</span>
+            <span className="stat-label">Skipped</span>
+          </div>
+        </div>
           <p className="message">{results.message}</p>
         </div>
 
@@ -123,8 +138,8 @@ const ResultsPage: React.FC<ResultsPageProps> = ({ results, topic, onRestart }) 
         </div>
       </div>
 
-      <div className="actions-bottom">
-        <button onClick={onRestart} className="restart-btn">
+      <div className="results-actions">
+        <button onClick={onRestart} className="take-another-btn">
           🔄 Take Another Assessment
         </button>
       </div>
