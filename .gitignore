@@ -89,7 +89,6 @@ dmypy.json
 
 # Virtual environments
 venv/
-env/
 ENV/
 .venv/
 .env/
