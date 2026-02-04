@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from typing import List
-from app.models.schemas import TopicRequest, MCQResponse, MCQQuestion, AnswerRequest, AssessmentResult
+from app.models.schemas import TopicRequest, MCQResponse, MCQQuestion, AnswerRequest, AssessmentResult, TimerSettings
 from app.services.gemini_service import GeminiService
 from app.services.assessment_service import AssessmentService
 
@@ -11,6 +11,9 @@ assessment_service = AssessmentService()
 # Store questions with user session (topic + timestamp)
 questions_store = {}
 full_questions_store = {}
+
+# Global timer settings
+timer_settings = TimerSettings()
 
 @router.post("/generate-mcq", response_model=MCQResponse)
 async def generate_mcq(request: TopicRequest):
@@ -45,8 +48,11 @@ async def generate_mcq(request: TopicRequest):
         print(f"Stored questions with session key: {session_key}")
         
         # Return session key with questions for frontend to use in submission
-        response = MCQResponse(questions=questions)
-        response.session_key = session_key  # Add session key to response
+        response = MCQResponse(
+            questions=questions,
+            session_key=session_key,
+            timer_duration=timer_settings.duration_minutes
+        )
         return response
     
     except Exception as e:
@@ -96,3 +102,13 @@ async def submit_answers(request: AnswerRequest):
     except Exception as e:
         print(f"Error in submit_answers: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error processing answers: {str(e)}")
+
+@router.get("/timer-settings")
+async def get_timer_settings():
+    return timer_settings
+
+@router.post("/timer-settings")
+async def update_timer_settings(settings: TimerSettings):
+    global timer_settings
+    timer_settings = settings
+    return {"message": "Timer settings updated successfully", "duration_minutes": settings.duration_minutes}

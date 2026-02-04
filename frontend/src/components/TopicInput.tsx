@@ -4,7 +4,7 @@ import { MCQQuestion } from '../types';
 import './TopicInput.css';
 
 interface TopicInputProps {
-  onTopicSubmit: (topic: string, questions: MCQQuestion[], sessionKey?: string) => void;
+  onTopicSubmit: (topic: string, questions: MCQQuestion[], sessionKey?: string, timerDuration?: number) => void;
 }
 
 const TopicInput: React.FC<TopicInputProps> = ({ onTopicSubmit }) => {
@@ -21,7 +21,7 @@ const TopicInput: React.FC<TopicInputProps> = ({ onTopicSubmit }) => {
 
     try {
       const response = await generateMCQ(topic.trim());
-      onTopicSubmit(topic.trim(), response.questions, response.session_key);
+      onTopicSubmit(topic.trim(), response.questions, response.session_key, response.timer_duration);
     } catch (err) {
       setError('Failed to generate questions. Please try again.');
       console.error('Error:', err);

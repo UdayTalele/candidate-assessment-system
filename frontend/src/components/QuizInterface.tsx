@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { submitAnswers } from '../api';
 import { MCQQuestion, AssessmentResult } from '../types';
 import './QuizInterface.css';
@@ -7,17 +7,43 @@ interface QuizInterfaceProps {
   topic: string;
   questions: MCQQuestion[];
   sessionKey?: string;
+  timerDuration?: number;
   onQuizComplete: (results: AssessmentResult) => void;
   onQuitQuiz: () => void;
 }
 
-const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, sessionKey, onQuizComplete, onQuitQuiz }) => {
+const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, sessionKey, timerDuration = 30, onQuizComplete, onQuitQuiz }) => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<number[]>(new Array(questions.length).fill(-1));
   const [skippedQuestions, setSkippedQuestions] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(timerDuration * 60); // Convert minutes to seconds
+  const [showTimeoutModal, setShowTimeoutModal] = useState(false);
+
+  // Timer effect
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      setShowTimeoutModal(true);
+      setTimeout(() => {
+        handleSubmit();
+      }, 3000); // Auto-submit after 3 seconds
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setTimeLeft(prev => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const handleAnswerSelect = (optionIndex: number) => {
     const newAnswers = [...answers];
@@ -145,6 +171,11 @@ const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, session
               <h2>{topic} Assessment</h2>
               <span className="question-counter">Question {currentQuestion + 1} of {questions.length}</span>
             </div>
+            <div className="timer-display">
+              <span className={`timer ${timeLeft <= 300 ? 'warning' : ''} ${timeLeft <= 60 ? 'critical' : ''}`}>
+                ⏱️ {formatTime(timeLeft)}
+              </span>
+            </div>
             <button className="quit-btn" onClick={() => setShowQuitConfirm(true)}>✕ Quit</button>
           </div>
 
@@ -208,6 +239,21 @@ const QuizInterface: React.FC<QuizInterfaceProps> = ({ topic, questions, session
           </div>
         </div>
       </div>
+
+      {/* Timeout Modal */}
+      {showTimeoutModal && (
+        <div className="modal-overlay">
+          <div className="timeout-modal">
+            <div className="modal-header">
+              <h3>⏰ Time's Up!</h3>
+            </div>
+            <div className="modal-content">
+              <p>The quiz time has expired.</p>
+              <p className="modal-warning">Your quiz is being submitted automatically...</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Submit Confirmation Modal */}
       {showSubmitConfirm && (

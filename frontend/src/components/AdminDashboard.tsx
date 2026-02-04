@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy, onSnapshot, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
+import { getTimerSettings, updateTimerSettings } from '../api';
 import OverviewSection from './admin/OverviewSection';
 import UsersSection from './admin/UsersSection';
 import AnalyticsSection from './admin/AnalyticsSection';
@@ -50,11 +51,36 @@ const AdminDashboard: React.FC = () => {
   const [showUserDetail, setShowUserDetail] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'analytics'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'analytics' | 'settings'>('overview');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{type: 'single' | 'all', quizId?: string} | null>(null);
+  const [timerDuration, setTimerDuration] = useState<number>(30);
+  const [savingTimer, setSavingTimer] = useState(false);
 
   useEffect(() => {
     fetchUsers();
+    loadTimerSettings();
   }, []);
+
+  const loadTimerSettings = async () => {
+    try {
+      const settings = await getTimerSettings();
+      setTimerDuration(settings.duration_minutes);
+    } catch (error) {
+      console.error('Error loading timer settings:', error);
+    }
+  };
+
+  const handleTimerUpdate = async () => {
+    setSavingTimer(true);
+    try {
+      await updateTimerSettings(timerDuration);
+    } catch (error) {
+      console.error('Error updating timer settings:', error);
+    } finally {
+      setSavingTimer(false);
+    }
+  };
 
   const fetchUsers = async () => {
     setRefreshing(true);
@@ -175,6 +201,77 @@ const AdminDashboard: React.FC = () => {
     setSelectedQuiz(null);
   };
 
+  const deleteQuiz = async (quizId: string) => {
+    setDeleteTarget({type: 'single', quizId});
+    setShowDeleteModal(true);
+  };
+
+  const deleteAllUserQuizzes = async () => {
+    if (!selectedUser || selectedUser.quizResults.length === 0) return;
+    setDeleteTarget({type: 'all'});
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || !selectedUser) return;
+    
+    try {
+      if (deleteTarget.type === 'single' && deleteTarget.quizId) {
+        // Delete from Firebase
+        await deleteDoc(doc(db, 'quiz_results', deleteTarget.quizId));
+        
+        // Update selectedUser state
+        const updatedQuizResults = selectedUser.quizResults.filter(quiz => quiz.id !== deleteTarget.quizId);
+        const updatedUser = {
+          ...selectedUser,
+          quizResults: updatedQuizResults
+        };
+        setSelectedUser(updatedUser);
+        
+        // Update users array state
+        setUsers(prevUsers => 
+          prevUsers.map(user => 
+            user.uid === selectedUser.uid 
+              ? { ...user, quizResults: updatedQuizResults }
+              : user
+          )
+        );
+      } else if (deleteTarget.type === 'all') {
+        // Delete all quizzes from Firebase
+        const deletePromises = selectedUser.quizResults.map(quiz => 
+          deleteDoc(doc(db, 'quiz_results', quiz.id))
+        );
+        await Promise.all(deletePromises);
+        
+        // Update selectedUser state
+        const updatedUser = {
+          ...selectedUser,
+          quizResults: []
+        };
+        setSelectedUser(updatedUser);
+        
+        // Update users array state
+        setUsers(prevUsers => 
+          prevUsers.map(user => 
+            user.uid === selectedUser.uid 
+              ? { ...user, quizResults: [] }
+              : user
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error deleting quiz:', error);
+    }
+    
+    setShowDeleteModal(false);
+    setDeleteTarget(null);
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteModal(false);
+    setDeleteTarget(null);
+  };
+
 
 
   if (loading) {
@@ -202,6 +299,14 @@ const AdminDashboard: React.FC = () => {
               <div className="user-detail-info">
                 <h1>{selectedUser.username}</h1>
                 <p>{selectedUser.email}</p>
+                {selectedUser.quizResults.length > 0 && (
+                  <button 
+                    className="delete-all-btn"
+                    onClick={deleteAllUserQuizzes}
+                  >
+                    🗑️ Delete All Quizzes
+                  </button>
+                )}
               </div>
               <div className="user-detail-stats">
                 <span className="total-quizzes">{selectedUser.quizResults.length}</span>
@@ -278,6 +383,13 @@ const AdminDashboard: React.FC = () => {
                 ) : (
                   selectedUser.quizResults.map((result, index) => (
                     <div key={result.id} className="quiz-detail-card">
+                      <button 
+                        className="delete-quiz-btn"
+                        onClick={() => deleteQuiz(result.id)}
+                        title="Delete this quiz"
+                      >
+                        🗑️
+                      </button>
                       <div className="quiz-info">
                         <h3 className="quiz-subject">{result.topic}</h3>
                         <p className="quiz-date">{result.completedAt.toLocaleDateString()} at {result.completedAt.toLocaleTimeString()}</p>
@@ -344,6 +456,12 @@ const AdminDashboard: React.FC = () => {
               📈 Analytics
             </button>
             <button 
+              className={`nav-btn ${activeTab === 'settings' ? 'active' : ''}`}
+              onClick={() => setActiveTab('settings')}
+            >
+              ⚙️ Settings
+            </button>
+            <button 
               className="nav-btn refresh-btn"
               onClick={fetchUsers}
               disabled={refreshing}
@@ -371,8 +489,63 @@ const AdminDashboard: React.FC = () => {
             {activeTab === 'analytics' && (
               <AnalyticsSection />
             )}
+
+            {activeTab === 'settings' && (
+              <div className="settings-section">
+                <h2>Quiz Settings</h2>
+                <div className="settings-card">
+                  <div className="setting-item">
+                    <div className="setting-info">
+                      <h3>Quiz Timer Duration</h3>
+                      <p>Set the time limit for all quiz assessments (in minutes)</p>
+                    </div>
+                    <div className="setting-control">
+                      <input
+                        type="number"
+                        min="5"
+                        max="180"
+                        value={timerDuration}
+                        onChange={(e) => setTimerDuration(parseInt(e.target.value) || 30)}
+                        className="timer-input"
+                      />
+                      <span className="timer-unit">minutes</span>
+                      <button
+                        onClick={handleTimerUpdate}
+                        disabled={savingTimer}
+                        className="save-timer-btn"
+                      >
+                        {savingTimer ? 'Saving...' : 'Save'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </main>
         </>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>Confirm Deletion</h3>
+            <p>
+              {deleteTarget?.type === 'single' 
+                ? 'Are you sure you want to delete this quiz?' 
+                : `Are you sure you want to delete all ${selectedUser?.quizResults.length} quizzes for ${selectedUser?.username}?`
+              }
+            </p>
+            <div className="modal-buttons">
+              <button className="modal-btn cancel-btn" onClick={handleCancelDelete}>
+                Cancel
+              </button>
+              <button className="modal-btn confirm-btn" onClick={handleConfirmDelete}>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

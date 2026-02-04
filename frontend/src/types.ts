@@ -7,6 +7,7 @@ export interface MCQQuestion {
 export interface MCQResponse {
   questions: MCQQuestion[];
   session_key?: string;
+  timer_duration?: number;
 }
 
 export interface StudyMaterial {

@@ -16,3 +16,15 @@ export const submitAnswers = async (topic: string, answers: number[], sessionKey
   });
   return response.data;
 };
+
+export const getTimerSettings = async () => {
+  const response = await axios.get(`${API_BASE_URL}/timer-settings`);
+  return response.data;
+};
+
+export const updateTimerSettings = async (durationMinutes: number) => {
+  const response = await axios.post(`${API_BASE_URL}/timer-settings`, { 
+    duration_minutes: durationMinutes 
+  });
+  return response.data;
+};

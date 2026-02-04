@@ -24,11 +24,13 @@ const AppContent: React.FC = () => {
   const saveInProgress = useRef(false);
 
   const [sessionKey, setSessionKey] = useState<string>('');
+  const [timerDuration, setTimerDuration] = useState<number>(30);
 
-  const handleTopicSubmit = (selectedTopic: string, mcqQuestions: MCQQuestion[], sessionKey?: string) => {
+  const handleTopicSubmit = (selectedTopic: string, mcqQuestions: MCQQuestion[], sessionKey?: string, timerDuration?: number) => {
     setTopic(selectedTopic);
     setQuestions(mcqQuestions);
     setSessionKey(sessionKey || '');
+    setTimerDuration(timerDuration || 30);
     setCurrentState('quiz');
   };
 
@@ -105,6 +107,7 @@ const AppContent: React.FC = () => {
           topic={topic}
           questions={questions}
           sessionKey={sessionKey}
+          timerDuration={timerDuration}
           onQuizComplete={handleQuizComplete}
           onQuitQuiz={handleRestart}
         />

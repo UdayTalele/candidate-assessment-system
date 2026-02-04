@@ -530,7 +530,50 @@
   padding: 30px;
 }
 
+.delete-all-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.3s ease;
+}
+
+.delete-all-btn:hover {
+  background: #c82333;
+  transform: translateY(-1px);
+}
+
+.delete-quiz-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 2;
+}
+
+.delete-quiz-btn:hover {
+  background: #c82333;
+  transform: scale(1.1);
+}
+
 .quiz-detail-card {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
@@ -784,5 +827,201 @@
   
   .assessment-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Delete Confirmation Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  background: var(--creamy-white);
+  border-radius: 12px;
+  padding: 30px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-content h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  color: var(--matt-green);
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+
+.modal-content p {
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: var(--text-main);
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.modal-btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid;
+  min-width: 100px;
+}
+
+.cancel-btn {
+  background: transparent;
+  color: var(--terracotta);
+  border-color: var(--terracotta);
+}
+
+.cancel-btn:hover {
+  background: var(--terracotta);
+  color: white;
+}
+
+.confirm-btn {
+  background: var(--matt-green);
+  color: white;
+  border-color: var(--matt-green);
+}
+
+.confirm-btn:hover {
+  background: #3d4f41;
+  border-color: #3d4f41;
+}
+
+/* Settings Section */
+.settings-section {
+  margin-bottom: 50px;
+}
+
+.settings-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--matt-green);
+  margin-bottom: 30px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.settings-card {
+  background: #FDFCF0;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border-left: 5px solid var(--matt-green);
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+}
+
+.setting-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--matt-green);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.setting-info p {
+  font-family: 'Inter', sans-serif;
+  color: #666;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.setting-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timer-input {
+  width: 80px;
+  padding: 10px 12px;
+  border: 2px solid var(--matt-green);
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  background: white;
+  color: var(--matt-green);
+}
+
+.timer-input:focus {
+  outline: none;
+  border-color: var(--muted-gold);
+  box-shadow: 0 0 0 3px rgba(183, 148, 85, 0.1);
+}
+
+.timer-unit {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--matt-green);
+  font-weight: 500;
+}
+
+.save-timer-btn {
+  background: var(--matt-green);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 80px;
+}
+
+.save-timer-btn:hover:not(:disabled) {
+  background: #3d4f41;
+  transform: translateY(-1px);
+}
+
+.save-timer-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .setting-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  
+  .setting-control {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
