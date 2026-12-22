@@ -32,17 +32,20 @@ Our solution addresses these challenges by:
 ## Technology Stack
 
 **Frontend:**
+
 - React.js with TypeScript
 - Modern CSS with animations and responsive design
 - Firebase Authentication & Firestore Database
 
 **Backend:**
+
 - FastAPI (Python web framework)
 - Google Generative AI integration
 - Uvicorn ASGI server
 - Pydantic data validation
 
 **AI & Analytics:**
+
 - Advanced language models for question generation
 - Intelligent assessment algorithms
 - Performance analytics and reporting
@@ -54,31 +57,43 @@ Our solution addresses these challenges by:
 - Node.js 16 or higher
 - Modern web browser (Chrome, Firefox, Safari, Edge)
 - developement python version = Python 3.12.2
-**Development Libraries:**
+  **Development Libraries:**
 - FastAPI framework
 - React.js ecosystem
 - Firebase SDK
 - Google AI libraries
 - Axios HTTP client
 
+**Platform Support:**
+
+- Windows, macOS, Linux
+- Cross-platform web deployment
+- Cloud-ready architecture
+
+**AI Models:**
+
+- Google Generative AI models
+- Natural language processing capabilities
+- Advanced question generation algorithms
 
 ## Deployment
 
 ### Prerequisites Setup
 
 1. **Clone the repository:**
+
    ```bash
    git clone <repository-url>
    cd candidate-assessment-system
    ```
-
 2. **Install Python dependencies:**
+
    ```bash
    cd backend
    pip install -r requirements.txt
    ```
-
 3. **Install Node.js dependencies:**
+
    ```bash
    cd ../frontend
    npm install
@@ -93,18 +108,19 @@ Our solution addresses these challenges by:
 ### Running the Application
 
 5. **Start the backend server:**
+
    ```bash
    # From backend directory
    uvicorn main:app --reload --host 0.0.0.0 --port 8000
    ```
-
 6. **Start the frontend application:**
+
    ```bash
    # From frontend directory (new terminal)
    npm start
    ```
-
 7. **Access the application:**
+
    - Frontend: `http://localhost:3000`
    - Backend API: `http://localhost:8000`
    - API Documentation: `http://localhost:8000/docs`
@@ -112,6 +128,7 @@ Our solution addresses these challenges by:
 ### Quick Start (Windows)
 
 Alternatively, use the provided batch files:
+
 ```bash
 # Start backend
 double-click start_backend.bat
