@@ -15,10 +15,13 @@ class MCQQuestion(BaseModel):
 
 class MCQResponse(BaseModel):
     questions: List[MCQQuestion]
+    session_key: Optional[str] = None
+    timer_duration: Optional[int] = None
 
 class AnswerRequest(BaseModel):
     topic: str
     answers: List[int]
+    session_key: Optional[str] = None
 
 class StudyMaterial(BaseModel):
     youtube_channels: List[str]
@@ -31,6 +34,9 @@ class CandidateProfile(BaseModel):
     experience_level: str
     skill_gaps: List[str]
     overall_assessment: str
+
+class TimerSettings(BaseModel):
+    duration_minutes: int = 30
 
 class AssessmentResult(BaseModel):
     score: int

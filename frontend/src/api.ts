@@ -8,7 +8,23 @@ export const generateMCQ = async (topic: string): Promise<MCQResponse> => {
   return response.data;
 };
 
-export const submitAnswers = async (topic: string, answers: number[]): Promise<AssessmentResult> => {
-  const response = await axios.post(`${API_BASE_URL}/submit-answers`, { topic, answers });
+export const submitAnswers = async (topic: string, answers: number[], sessionKey?: string): Promise<AssessmentResult> => {
+  const response = await axios.post(`${API_BASE_URL}/submit-answers`, { 
+    topic, 
+    answers, 
+    session_key: sessionKey 
+  });
+  return response.data;
+};
+
+export const getTimerSettings = async () => {
+  const response = await axios.get(`${API_BASE_URL}/timer-settings`);
+  return response.data;
+};
+
+export const updateTimerSettings = async (durationMinutes: number) => {
+  const response = await axios.post(`${API_BASE_URL}/timer-settings`, { 
+    duration_minutes: durationMinutes 
+  });
   return response.data;
 };
