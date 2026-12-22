@@ -9,7 +9,10 @@ load_dotenv()
 
 class GeminiService:
     def __init__(self):
-        genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY is not configured")
+        genai.configure(api_key=api_key)
         self.model = genai.GenerativeModel('gemma-3-27b-it')
     
     async def _retry_with_backoff(self, func, max_retries=3):
